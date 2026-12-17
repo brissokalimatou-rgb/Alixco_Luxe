@@ -1,0 +1,287 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-vert-profond: #2C3E35;
+  --color-beige-sable: #F5F2EB;
+  --color-cuivre: #C87D55;
+  --color-forest: #233329;
+  --color-gold: #C59B27;
+  --color-cream: #FAF8F5;
+
+  --font-title: "Playfair Display", serif;
+  --font-body: "Inter", sans-serif;
+  --font-admin: "Manrope", "Inter", sans-serif;
+  --font-dancing: "Dancing Script", cursive;
+  --font-greatvibes: "Great Vibes", cursive;
+  --font-sacramento: "Sacramento", cursive;
+  --font-pacifico: "Pacifico", cursive;
+  --font-satisfy: "Satisfy", cursive;
+  --font-allura: "Allura", cursive;
+  --font-parisienne: "Parisienne", cursive;
+  --font-monsieur: "Monsieur La Doulaise", cursive;
+  --font-cinzel: "Cinzel", serif;
+  --font-cormorant: "Cormorant Garamond", serif;
+  --font-montserrat: "Montserrat", sans-serif;
+  --font-poppins: "Poppins", sans-serif;
+  --font-bebas: "Bebas Neue", sans-serif;
+  --font-caveat: "Caveat", cursive;
+}
+
+html {
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+  @apply bg-beige-sable text-vert-profond dark:bg-[#111A15] dark:text-beige-sable;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.dark body {
+  background-color: #111A15;
+  color: #F4F1EA;
+}
+
+.admin-shell {
+  font-family: var(--font-admin);
+  font-feature-settings: "cv11", "ss01";
+}
+
+.admin-shell .font-body {
+  font-family: var(--font-admin);
+}
+
+@keyframes apparition-cascade {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-apparition {
+  animation: apparition-cascade 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-apparition {
+    animation: none;
+  }
+}
+
+@keyframes whatsappBlink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.68;
+  }
+}
+
+@keyframes whatsappWave {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+.whatsapp-pulse {
+  animation: whatsappBlink 0.95s ease-in-out infinite;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.whatsapp-pulse::before {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid rgba(37, 211, 102, 0.75);
+  content: '';
+  animation: whatsappWave 0.95s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes bannerMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.banner-marquee-track {
+  display: flex;
+  width: max-content;
+  min-width: 200%;
+  animation: bannerMarquee 28s linear infinite;
+  will-change: transform;
+}
+
+.banner-marquee:hover .banner-marquee-track {
+  animation-play-state: paused;
+}
+
+.hero-sheen {
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    transparent 38%,
+    rgba(255, 244, 214, 0.02) 42%,
+    rgba(231, 200, 106, 0.18) 48%,
+    rgba(255, 248, 225, 0.28) 50%,
+    rgba(231, 200, 106, 0.14) 52%,
+    transparent 58%,
+    transparent 100%
+  );
+  transform: translateX(-140%);
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1), opacity 500ms ease;
+  opacity: 0;
+}
+
+.hero-frame:hover .hero-sheen,
+.hero-frame:focus-visible .hero-sheen {
+  transform: translateX(140%);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .whatsapp-pulse,
+  .whatsapp-pulse::before,
+  .banner-marquee-track {
+    animation: none;
+  }
+
+  .whatsapp-pulse::before {
+    opacity: 0;
+  }
+
+  .hero-sheen {
+    transition: none;
+  }
+}
+
+.scroll-polices {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-cuivre) transparent;
+}
+
+.scroll-polices::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scroll-polices::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scroll-polices::-webkit-scrollbar-thumb {
+  background-color: var(--color-cuivre);
+  border-radius: 9999px;
+}
+
+.receipt-print,
+.receipt-print * {
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  body {
+    background: #ffffff !important;
+  }
+
+  body > *:not(.receipt-print-root) {
+    display: none !important;
+  }
+
+  .receipt-print-root {
+    display: block !important;
+  }
+
+  .receipt-overlay {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    height: auto !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+  }
+
+  .receipt-print {
+    position: static !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}
+
+
+/* Dark mode global safeguards */
+.dark .admin-shell {
+  background-color: #111A15;
+  color: #F4F1EA;
+}
+.dark .admin-shell .bg-white,
+.dark .admin-shell .bg-cream,
+.dark .admin-shell .bg-\[\#FAF8F5\],
+.dark .admin-shell .bg-beige-sable {
+  background-color: #18241D !important;
+  color: #F4F1EA;
+}
+.dark .admin-shell .border-forest\/10,
+.dark .admin-shell .border-forest\/15,
+.dark .admin-shell .border-gray-200 {
+  border-color: rgba(197, 155, 39, 0.22) !important;
+}
+.dark .admin-shell .text-forest,
+.dark .admin-shell .text-\[\#233329\] {
+  color: #F4F1EA !important;
+}
+.dark .admin-shell .text-forest\/60,
+.dark .admin-shell .text-forest\/70,
+.dark .admin-shell .text-forest\/50,
+.dark .admin-shell .text-forest\/45,
+.dark .admin-shell .text-forest\/55,
+.dark .admin-shell .text-\[\#233329\]\/60,
+.dark .admin-shell .text-\[\#233329\]\/70 {
+  color: #B4BEB7 !important;
+}
+.dark .admin-shell input,
+.dark .admin-shell select,
+.dark .admin-shell textarea {
+  background-color: #1E2E25;
+  color: #F4F1EA;
+  border-color: rgba(197, 155, 39, 0.2);
+}
+.dark .admin-shell input::placeholder,
+.dark .admin-shell textarea::placeholder {
+  color: rgba(180, 190, 183, 0.7);
+}
