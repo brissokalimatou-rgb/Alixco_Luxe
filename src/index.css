@@ -30,6 +30,12 @@
 }
 
 html {
+  scroll-padding-top: 8.25rem;
+}
+@media (min-width: 640px) {
+  html {
+    scroll-padding-top: 9rem;
+  }
   overflow-x: hidden;
 }
 

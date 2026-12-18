@@ -1,0 +1,264 @@
+﻿import { useMemo, useState } from 'react'
+import { useParams, useNavigate } from 'react-router-dom'
+import { ShoppingBag, Check, AlertCircle, Copy, Store, Truck } from 'lucide-react'
+import BoutonFermer from '../components/BoutonFermer'
+import BoutonRetour from '../components/BoutonRetour'
+import { useCatalogue } from '../data/CatalogueContext'
+import { afficherPrix, buildWhatsappUrl, WHATSAPP_NUMBER } from '../lib/format'
+import { creerCommande } from '../lib/api'
+
+const AUTRE_EMPLACEMENT = 'Autre emplacement Ã  prÃ©ciser'
+
+const POLICES = [
+  { value: 'Great Vibes', label: 'Great Vibes â€” calligraphie', css: "'Great Vibes', cursive", category: 'Calligraphie' },
+  { value: 'Allura', label: 'Allura â€” calligraphie', css: "'Allura', cursive", category: 'Calligraphie' },
+  { value: 'Parisienne', label: 'Parisienne â€” calligraphie', css: "'Parisienne', cursive", category: 'Calligraphie' },
+  { value: 'Monsieur La Doulaise', label: 'Monsieur La Doulaise â€” calligraphie', css: "'Monsieur La Doulaise', cursive", category: 'Calligraphie' },
+  { value: 'Dancing Script', label: 'Dancing Script â€” manuscrite', css: "'Dancing Script', cursive", category: 'Manuscrite' },
+  { value: 'Sacramento', label: 'Sacramento â€” manuscrite', css: "'Sacramento', cursive", category: 'Manuscrite' },
+  { value: 'Pacifico', label: 'Pacifico â€” manuscrite', css: "'Pacifico', cursive", category: 'Manuscrite' },
+  { value: 'Satisfy', label: 'Satisfy â€” manuscrite', css: "'Satisfy', cursive", category: 'Manuscrite' },
+  { value: 'Caveat', label: 'Caveat â€” manuscrit naturel', css: "'Caveat', cursive", category: 'Manuscrite' },
+  { value: 'Playfair Display', label: 'Playfair Display â€” serif Ã©lÃ©gante', css: "'Playfair Display', serif", category: 'Serif' },
+  { value: 'Cormorant Garamond', label: 'Cormorant Garamond â€” serif classique', css: "'Cormorant Garamond', serif", category: 'Serif' },
+  { value: 'Cinzel', label: 'Cinzel â€” serif romaine', css: "'Cinzel', serif", category: 'Serif' },
+  { value: 'Montserrat', label: 'Montserrat â€” sans-serif moderne', css: "'Montserrat', sans-serif", category: 'Sans-serif' },
+  { value: 'Poppins', label: 'Poppins â€” sans-serif Ã©purÃ©e', css: "'Poppins', sans-serif", category: 'Sans-serif' },
+  { value: 'Bebas Neue', label: 'Bebas Neue â€” affiche majuscules', css: "'Bebas Neue', sans-serif", category: 'Affiche', extra: { letterSpacing: '0.08em' } },
+  { value: 'Monogramme', label: 'Monogramme â€” majuscules espacÃ©es', css: "'Montserrat', sans-serif", category: 'Monogramme', extra: { letterSpacing: '0.28em', textTransform: 'uppercase', fontWeight: 600 } },
+]
+
+const getPoliceStyle = (value) => {
+  const p = POLICES.find((x) => x.value === value) || POLICES[0]
+  return { fontFamily: p.css, ...(p.extra || {}) }
+}
+
+const COULEURS_AGENDA = [
+  { nom: 'Noir', hex: '#1F1F1F' },
+  { nom: 'Marron camel', hex: '#A06A43' },
+  { nom: 'Vert forÃªt', hex: '#233329' },
+  { nom: 'Bordeaux', hex: '#6D2C3A' },
+  { nom: 'Bleu marine', hex: '#1E3557' },
+  { nom: 'Beige crÃ¨me', hex: '#E8DCCB', bord: true },
+]
+
+const COULEURS_PAR_CATEGORIE = {
+  gourdes: [
+    { nom: 'Noir mat', hex: '#1F1F1F' },
+    { nom: 'Blanc perle', hex: '#F3EEE8', bord: true },
+    { nom: 'Rose poudrÃ©', hex: '#D9A7B0' },
+    { nom: 'Bleu nuit', hex: '#243A5E' },
+    { nom: 'Vert forÃªt', hex: '#233329' },
+    { nom: 'DorÃ©', hex: '#C59B27' },
+  ],
+  agendas: COULEURS_AGENDA,
+  stylos: COULEURS_AGENDA,
+  bic: COULEURS_AGENDA,
+  portefeuilles: [
+    { nom: 'Noir', hex: '#1F1F1F' },
+    { nom: 'Marron', hex: '#7A4A2E' },
+  ],
+  montres: [
+    { nom: 'Or', hex: '#D4AF37' },
+    { nom: 'Argent', hex: '#C9CED6' },
+  ],
+  colliers: [
+    { nom: 'Or', hex: '#D4AF37' },
+    { nom: 'Argent', hex: '#C9CED6' },
+  ],
+  metal: [
+    { nom: 'Or (DorÃ©)', hex: '#D4AF37' },
+    { nom: 'Argent (ArgentÃ©)', hex: '#C9CED6' },
+    { nom: 'Noir', hex: '#1F1F1F' },
+  ],
+  'bracelets-corde': [
+    { nom: 'Noir', hex: '#1F1F1F' },
+    { nom: 'Rose', hex: '#D8A7B5' },
+    { nom: 'Rouge', hex: '#B23A48' },
+    { nom: 'Beige / DorÃ©', hex: '#D8C29A', bord: true },
+  ],
+}
+
+const COULEURS_DEFAUT = [
+  { nom: 'Or (DorÃ©)', hex: '#D4AF37' },
+  { nom: 'Argent (ArgentÃ©)', hex: '#C9CED6' },
+  { nom: 'Noir', hex: '#1F1F1F' },
+]
+
+function getCouleursForProduit(categoryId, article) {
+  const identite = `${article?.id || ''} ${article?.nom || ''}`.toLowerCase()
+  if (identite.includes('corde') || categoryId === 'bracelets-corde') {
+    return COULEURS_PAR_CATEGORIE['bracelets-corde']
+  }
+  if (categoryId === 'bracelets' || categoryId === 'bracelets-acier' || categoryId === 'gourmettes') {
+    return COULEURS_PAR_CATEGORIE.metal
+  }
+  return COULEURS_PAR_CATEGORIE[categoryId] || COULEURS_DEFAUT
+}
+
+function getEmplacements(categoryId, article) {
+  const map = {
+    gourdes: ['CentrÃ© horizontal', 'Vertical', 'Sur le couvercle'],
+    colliers: ['Sur la plaque', 'Sur le fermoir'],
+    montres: ['Dos du boÃ®tier', 'Sur le bracelet'],
+    gourmettes: ['Sur la plaque', 'IntÃ©rieur de la plaque', 'Sur le fermoir'],
+    bracelets: ['Sur la plaque', 'IntÃ©rieur du bracelet', 'Sur le fermoir'],
+    'bracelets-acier': ['Sur la plaque', 'IntÃ©rieur du bracelet'],
+    'bracelets-corde': ['Sur la plaque', 'Sur le fermoir'],
+    agendas: ['Sur la couverture', 'En bas Ã  droite', 'Ã€ lâ€™intÃ©rieur / premiÃ¨re page', 'Sur le stylo assorti'],
+    portefeuilles: ['CentrÃ© horizontal', 'Ã€ lâ€™intÃ©rieur', 'En bas Ã  droite'],
+    stylos: ['CentrÃ© horizontal', 'Sur le clip / capuchon'],
+    bic: ['CentrÃ© horizontal', 'Sur le clip / capuchon'],
+    defaut: ['CentrÃ© horizontal', 'Sur la plaque'],
+  }
+  const obsolete = /face\s+(avant|arriÃ¨re)|devant\s*\/\s*derriÃ¨re|\bdevant\b|\bderriÃ¨re\b|\bverso\b|face extÃ©rieure/i
+  if (Array.isArray(article?.emplacements) && article.emplacements.length > 0) {
+    const base = article.emplacements.filter((e) => !obsolete.test(String(e)))
+    if (base.length > 0) return [...base, AUTRE_EMPLACEMENT]
+  }
+  return [...(map[categoryId] || map.defaut), AUTRE_EMPLACEMENT]
+}
+
+export default function Personnaliser() {
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const { findProductById } = useCatalogue()
+  const result = findProductById(id)
+
+  const [gravure, setGravure] = useState('')
+  const [emplacement, setEmplacement] = useState('')
+  const [emplacementAutre, setEmplacementAutre] = useState('')
+  const [police, setPolice] = useState('Great Vibes')
+  const [couleur, setCouleur] = useState('')
+  const [consignes, setConsignes] = useState('')
+  const [modalOpen, setModalOpen] = useState(false)
+  const [modeReception, setModeReception] = useState('livraison')
+  const [form, setForm] = useState({
+    nom: '',
+    whatsapp: '',
+    ville: '',
+    quartier: '',
+    notes: '',
+  })
+  const [errors, setErrors] = useState({})
+  const [submitted, setSubmitted] = useState(false)
+  const [orderId, setOrderId] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [apiError, setApiError] = useState('')
+  const [copied, setCopied] = useState(false)
+
+  const emplacements = useMemo(
+    () => getEmplacements(result?.category?.id, result?.article),
+    [result?.category?.id, result?.article],
+  )
+  const couleurs = useMemo(
+    () => getCouleursForProduit(result?.category?.id, result?.article),
+    [result?.category?.id, result?.article],
+  )
+  const couleurEffective = couleur && couleurs.some((c) => c.nom === couleur) ? couleur : (couleurs[0]?.nom || '')
+
+  if (!result) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#FAF8F5] transition-colors duration-300 dark:bg-[#111A15]">
+        <div className="text-center">
+          <p className="font-body text-lg text-[#233329]/70 dark:text-[#B4BEB7]">
+            Article introuvable.
+          </p>
+          <button
+            onClick={() => navigate('/articles')}
+            className="mt-4 font-body text-sm text-[#C59B27] underline underline-offset-4 hover:text-[#C59B27]/80"
+          >
+            Retour au catalogue
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  const { article, category } = result
+  const prix = article.prix ?? article.prixBase ?? 5000
+  const categoryNom = category.nom
+  const apercuUrl = (() => {
+    try {
+      return new URL(article.image, window.location.origin).href
+    } catch {
+      return article.image
+    }
+  })()
+  const emplacementFinal = emplacement === AUTRE_EMPLACEMENT ? (emplacementAutre.trim() || emplacement) : emplacement
+  const lieuLivraison = modeReception === 'livraison'
+    ? [form.ville.trim(), form.quartier.trim()].filter(Boolean).join(', ')
+    : 'Retrait en boutique'
+  const remarques = [
+    `Mode: ${modeReception === 'livraison' ? 'Livraison' : 'Retrait en boutique'}`,
+    consignes.trim() ? `Consignes: ${consignes.trim()}` : '',
+    form.notes.trim() ? `Note: ${form.notes.trim()}` : '',
+  ].filter(Boolean).join(' | ')
+
+  const validate = () => {
+    const e = {}
+    if (!couleurEffective) e.couleur = 'Choisissez une couleur'
+    if (!emplacement) e.emplacement = "Choisissez l'emplacement / la disposition de la gravure"
+    if (emplacement === AUTRE_EMPLACEMENT && !emplacementAutre.trim()) e.emplacementAutre = "PrÃ©cisez l'emplacement souhaitÃ©"
+    if (!form.nom.trim()) e.nom = 'Le nom et prÃ©nom sont requis'
+    if (!form.whatsapp.trim()) e.whatsapp = 'Le numÃ©ro de tÃ©lÃ©phone / WhatsApp est requis'
+    else if (!/^\+?\d{8,15}$/.test(form.whatsapp.replace(/\s/g, '')))
+      e.whatsapp = 'NumÃ©ro invalide (8 Ã  15 chiffres)'
+    if (modeReception === 'livraison') {
+      if (!form.ville.trim()) e.ville = 'La ville est requise pour la livraison'
+      if (!form.quartier.trim()) e.quartier = 'Le quartier est requis pour la livraison'
+    }
+    return e
+  }
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    const errs = validate()
+    if (Object.keys(errs).length > 0) {
+      setErrors(errs)
+      return
+    }
+    setSubmitting(true)
+    setApiError('')
+    try {
+      const commande = await creerCommande({
+        client_nom: form.nom.trim(),
+        client_telephone: form.whatsapp.trim(),
+        client_ville: lieuLivraison,
+        article_nom: article.nom,
+        materiau: categoryNom,
+        texte_gravure: gravure.trim(),
+        police,
+        couleur_gravure: couleurEffective,
+        emplacement_gravure: emplacementFinal,
+        remarques_gravure: remarques,
+        prix_total: prix,
+      })
+      const reference = commande?.reference || commande?.id || ''
+      setOrderId(reference)
+      const message = [
+        'Bonjour Alixco Luxe, je souhaite finaliser une commande personnalisÃ©e.',
+        '',
+        `RÃ©fÃ©rence : ${reference || 'en cours'}`,
+        '',
+        "--- AperÃ§u de l'article choisi ---",
+        `AperÃ§u modÃ¨le : ${article.nom} â€” ${categoryNom}`,
+        `Lien de l'aperÃ§u : ${apercuUrl}`,
+        `CatÃ©gorie : ${categoryNom}`,
+        `Couleur choisie : ${couleurEffective}`,
+        `Prix : ${afficherPrix(prix)} FCFA`,
+        `Texte gravÃ© : ${gravure.trim() || 'Aucune gravure'}`,
+        `Police : ${police}`,
+        `Emplacement / disposition : ${emplacementFinal || '-'}`,
+        `Consignes particuliÃ¨res : ${consignes.trim() || 'Aucune'}`,
+        '',
+        '--- CoordonnÃ©es client ---',
+        `Nom et prÃ©nom : ${form.nom.trim()}`,
+        `TÃ©lÃ©phone / WhatsApp : ${form.whatsapp.trim()}`,
+        `Mode de rÃ©ception : ${modeReception === 'livraison' ? 'Livraison' : 'Retrait en boutique'}`,
+        ...(modeReception === 'livraison'
+          ? [`Ville : ${form.ville.trim()}`, `Quartier : ${form.quartier.trim()}`]
+          : []),
+        `Note complÃ©mentaire : ${form.notes.trim() || 'Non prÃ©cisÃ©e'}`,
+      ].join('\n')
+   

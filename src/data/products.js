@@ -9,6 +9,7 @@ export const categories = [
         "image": "/images/produits/WhatsApp Image 2026-12-05 at 21.40.08 (1).jpeg",
         "prixBase": 6000,
         "materiau": "bois-cuir",
+        "typeGourde": "Isothermique",
         "description": "Gourde isotherme personnalisable par gravure laser, élégante et durable au quotidien."
       },
       {
@@ -17,6 +18,7 @@ export const categories = [
         "image": "/images/produits/WhatsApp Image 2026-12-05 at 21.40.08.jpeg",
         "prixBase": 6000,
         "materiau": "bois-cuir",
+        "typeGourde": "Isothermique",
         "description": "Gourde isotherme personnalisable par gravure laser, élégante et durable au quotidien."
       },
       {
@@ -25,6 +27,7 @@ export const categories = [
         "image": "/images/produits/WhatsApp Image 2026-12-05 at 21.40.09.jpeg",
         "prixBase": 6000,
         "materiau": "bois-cuir",
+        "typeGourde": "Isothermique",
         "description": "Gourde isotherme personnalisable par gravure laser, élégante et durable au quotidien."
       },
       {
@@ -33,6 +36,7 @@ export const categories = [
         "image": "/images/produits/WhatsApp Image 2026-12-05 at 21.40.10 (1).jpeg",
         "prixBase": 6000,
         "materiau": "bois-cuir",
+        "typeGourde": "Isothermique",
         "description": "Gourde isotherme personnalisable par gravure laser, élégante et durable au quotidien."
       },
       {
@@ -41,6 +45,7 @@ export const categories = [
         "image": "/images/produits/WhatsApp Image 2026-12-05 at 21.40.10.jpeg",
         "prixBase": 6000,
         "materiau": "bois-cuir",
+        "typeGourde": "Isothermique",
         "description": "Gourde isotherme personnalisable par gravure laser, élégante et durable au quotidien."
       },
       {
@@ -49,6 +54,7 @@ export const categories = [
         "image": "/images/produits/WhatsApp Image 2026-12-05 at 21.40.11 (1).jpeg",
         "prixBase": 6000,
         "materiau": "bois-cuir",
+        "typeGourde": "Isothermique",
         "description": "Gourde isotherme personnalisable par gravure laser, élégante et durable au quotidien."
       },
       {
@@ -57,6 +63,7 @@ export const categories = [
         "image": "/images/produits/WhatsApp Image 2026-12-05 at 21.40.11.jpeg",
         "prixBase": 6000,
         "materiau": "bois-cuir",
+        "typeGourde": "Isothermique",
         "description": "Gourde isotherme personnalisable par gravure laser, élégante et durable au quotidien."
       },
       {
@@ -65,6 +72,7 @@ export const categories = [
         "image": "/images/produits/gourde-bois-1.jpg",
         "prixBase": 6000,
         "materiau": "bois-cuir",
+        "typeGourde": "Bois",
         "description": "Gourde isotherme personnalisable par gravure laser, élégante et durable au quotidien."
       },
       {
@@ -73,6 +81,7 @@ export const categories = [
         "image": "/images/produits/gourde-good-vibe.jpg",
         "prixBase": 6000,
         "materiau": "bois-cuir",
+        "typeGourde": "Isothermique",
         "description": "Gourde isotherme personnalisable par gravure laser, élégante et durable au quotidien."
       },
       {
@@ -81,6 +90,7 @@ export const categories = [
         "image": "/images/produits/gourde-mug-bleu.jpg",
         "prixBase": 6000,
         "materiau": "bois-cuir",
+        "typeGourde": "Isothermique",
         "description": "Gourde isotherme personnalisable par gravure laser, élégante et durable au quotidien."
       }
     ]
@@ -245,14 +255,6 @@ export const categories = [
         "id": "collier-pendentif-c-ur-or-6",
         "nom": "Collier Pendentif Cœur Or — Variante 6",
         "image": "/images/produits/WhatsApp Image 2026-12-05 at 21.45.29.jpeg",
-        "prixBase": 4000,
-        "materiau": "metal",
-        "description": "Collier personnalisable par gravure, un bijou délicat chargé de sens."
-      },
-      {
-        "id": "collier-pendentif-c-ur-or-7",
-        "nom": "Collier Pendentif Cœur Or — Variante 7",
-        "image": "/images/produits/WhatsApp Image 2026-12-05 at 21.45.30 (1).jpeg",
         "prixBase": 4000,
         "materiau": "metal",
         "description": "Collier personnalisable par gravure, un bijou délicat chargé de sens."
@@ -450,9 +452,129 @@ export const categories = [
     ]
   },
   {
-    "id": "gourmettes",
-    "nom": "Gourmettes",
+    "id": "bracelets",
+    "nom": "Bracelets",
     "articles": [
+      {
+        "id": "bracelet-fin-acier-grave",
+        "nom": "Bracelet Fin Acier Gravé — Variante 1",
+        "image": "/images/produits/WhatsApp Image 2026-12-05 at 21.45.34 (1).jpeg",
+        "prixBase": 4000,
+        "materiau": "metal",
+        "description": "Bracelet personnalisable par gravure laser, sobre et élégant."
+      },
+      {
+        "id": "bracelet-fin-acier-grave-2",
+        "nom": "Bracelet Fin Acier Gravé — Variante 2",
+        "image": "/images/produits/WhatsApp Image 2026-12-05 at 21.45.34 (4).jpeg",
+        "prixBase": 4000,
+        "materiau": "metal",
+        "description": "Bracelet personnalisable par gravure laser, sobre et élégant."
+      },
+      {
+        "id": "bracelet-jonc-grave",
+        "nom": "Bracelet Jonc Gravé — Variante 1",
+        "image": "/images/produits/WhatsApp Image 2026-12-05 at 21.45.35 (4).jpeg",
+        "prixBase": 4000,
+        "materiau": "metal",
+        "description": "Bracelet personnalisable par gravure laser, sobre et élégant."
+      },
+      {
+        "id": "bracelet-corde-personnalise",
+        "nom": "Bracelet Corde Personnalisé — Variante 1",
+        "image": "/images/produits/WhatsApp Image 2026-12-05 at 21.45.36.jpeg",
+        "prixBase": 3000,
+        "materiau": "metal",
+        "description": "Bracelet corde personnalisable par gravure laser, sobre et élégant."
+      },
+      {
+        "id": "bracelet-corde-personnalise-2",
+        "nom": "Bracelet Corde Personnalisé — Variante 2",
+        "image": "/images/produits/WhatsApp Image 2026-12-05 at 21.45.37 (1).jpeg",
+        "prixBase": 3000,
+        "materiau": "metal",
+        "description": "Bracelet corde personnalisable par gravure laser, sobre et élégant."
+      },
+      {
+        "id": "bracelet-jonc-grave-2",
+        "nom": "Bracelet Jonc Gravé — Variante 2",
+        "image": "/images/produits/WhatsApp Image 2026-12-05 at 21.45.37.jpeg",
+        "prixBase": 4000,
+        "materiau": "metal",
+        "description": "Bracelet personnalisable par gravure laser, sobre et élégant."
+      },
+      {
+        "id": "bracelet-jonc-grave-3",
+        "nom": "Bracelet Jonc Gravé — Variante 3",
+        "image": "/images/produits/WhatsApp Image 2026-12-05 at 21.45.38 (3).jpeg",
+        "prixBase": 4000,
+        "materiau": "metal",
+        "description": "Bracelet personnalisable par gravure laser, sobre et élégant."
+      },
+      {
+        "id": "bracelet-fin-acier-grave-4",
+        "nom": "Bracelet Fin Acier Gravé — Variante 4",
+        "image": "/images/produits/WhatsApp Image 2026-12-05 at 21.45.38.jpeg",
+        "prixBase": 4000,
+        "materiau": "metal",
+        "description": "Bracelet personnalisable par gravure laser, sobre et élégant."
+      },
+      {
+        "id": "bracelet-corde-personnalise-3",
+        "nom": "Bracelet Corde Personnalisé — Variante 3",
+        "image": "/images/produits/WhatsApp Image 2026-12-05 at 21.45.39 (2).jpeg",
+        "prixBase": 3000,
+        "materiau": "metal",
+        "description": "Bracelet corde personnalisable par gravure laser, sobre et élégant."
+      },
+      {
+        "id": "bracelet-jonc-grave-4",
+        "nom": "Bracelet Jonc Gravé — Variante 4",
+        "image": "/images/produits/WhatsApp Image 2026-12-05 at 21.45.39 (3).jpeg",
+        "prixBase": 4000,
+        "materiau": "metal",
+        "description": "Bracelet personnalisable par gravure laser, sobre et élégant."
+      },
+      {
+        "id": "bracelet-corde-grave-falone",
+        "nom": "Bracelet Corde Gravé Falone",
+        "image": "/images/produits/bracelet-corde-falone.jpg",
+        "prixBase": 3000,
+        "materiau": "metal",
+        "description": "Bracelet corde personnalisable par gravure laser, sobre et élégant."
+      },
+      {
+        "id": "bracelet-femme-calligraphie-arabe",
+        "nom": "Bracelet Femme Calligraphie Arabe",
+        "image": "/images/produits/bracelet-femme-arabe.jpg",
+        "prixBase": 4000,
+        "materiau": "metal",
+        "description": "Bracelet personnalisable par gravure laser, sobre et élégant."
+      },
+      {
+        "id": "bracelet-femme-argente-ej",
+        "nom": "Bracelet Femme Argenté Élégance",
+        "image": "/images/produits/bracelet-femme-ej.jpg",
+        "prixBase": 4000,
+        "materiau": "metal",
+        "description": "Bracelet personnalisable par gravure laser, sobre et élégant."
+      },
+      {
+        "id": "bracelet-femme-dore-fin-jummie",
+        "nom": "Bracelet Femme Doré Fin",
+        "image": "/images/produits/bracelet-femme-jummie.jpg",
+        "prixBase": 4000,
+        "materiau": "metal",
+        "description": "Bracelet personnalisable par gravure laser, sobre et élégant."
+      },
+      {
+        "id": "bracelet-corde-homme-chaine-foncee",
+        "nom": "Bracelet Corde Homme Chaîne Foncée",
+        "image": "/images/produits/bracelet-homme-gloria.jpg",
+        "prixBase": 3000,
+        "materiau": "metal",
+        "description": "Bracelet corde personnalisable par gravure laser, sobre et élégant."
+      },
       {
         "id": "gourmette-maillons-or",
         "nom": "Gourmette Maillons Or — Variante 1",
@@ -542,146 +664,20 @@ export const categories = [
         "description": "Gourmette personnalisable par gravure laser, un bijou de caractère."
       },
       {
-        "id": "gourmette-homme-chaine-foncee",
-        "nom": "Gourmette Homme Chaîne Foncée",
-        "image": "/images/produits/bracelet-homme-gloria.jpg",
-        "prixBase": 8000,
-        "materiau": "metal",
-        "description": "Gourmette personnalisable par gravure laser, un bijou de caractère."
-      },
-      {
         "id": "gourmette-homme-prestige-doree",
         "nom": "Gourmette Homme Prestige Dorée",
         "image": "/images/produits/bracelet-homme-zainab.jpg",
         "prixBase": 8000,
         "materiau": "metal",
         "description": "Gourmette personnalisable par gravure laser, un bijou de caractère."
-      }
-    ]
-  },
-  {
-    "id": "bracelets",
-    "nom": "Bracelets",
-    "articles": [
-      {
-        "id": "bracelet-fin-acier-grave",
-        "nom": "Bracelet Fin Acier Gravé — Variante 1",
-        "image": "/images/produits/WhatsApp Image 2026-12-05 at 21.45.34 (1).jpeg",
-        "prixBase": 4000,
-        "materiau": "metal",
-        "description": "Bracelet personnalisable par gravure laser, sobre et élégant."
       },
       {
-        "id": "bracelet-fin-acier-grave-2",
-        "nom": "Bracelet Fin Acier Gravé — Variante 2",
-        "image": "/images/produits/WhatsApp Image 2026-12-05 at 21.45.34 (4).jpeg",
-        "prixBase": 4000,
-        "materiau": "metal",
-        "description": "Bracelet personnalisable par gravure laser, sobre et élégant."
-      },
-      {
-        "id": "bracelet-jonc-grave",
-        "nom": "Bracelet Jonc Gravé — Variante 1",
-        "image": "/images/produits/WhatsApp Image 2026-12-05 at 21.45.35 (4).jpeg",
-        "prixBase": 4000,
-        "materiau": "metal",
-        "description": "Bracelet personnalisable par gravure laser, sobre et élégant."
-      },
-      {
-        "id": "bracelet-corde-personnalise",
-        "nom": "Bracelet Corde Personnalisé — Variante 1",
-        "image": "/images/produits/WhatsApp Image 2026-12-05 at 21.45.36.jpeg",
-        "prixBase": 3000,
-        "materiau": "metal",
-        "description": "Bracelet personnalisable par gravure laser, sobre et élégant."
-      },
-      {
-        "id": "bracelet-corde-personnalise-2",
-        "nom": "Bracelet Corde Personnalisé — Variante 2",
-        "image": "/images/produits/WhatsApp Image 2026-12-05 at 21.45.37 (1).jpeg",
-        "prixBase": 3000,
-        "materiau": "metal",
-        "description": "Bracelet personnalisable par gravure laser, sobre et élégant."
-      },
-      {
-        "id": "bracelet-jonc-grave-2",
-        "nom": "Bracelet Jonc Gravé — Variante 2",
-        "image": "/images/produits/WhatsApp Image 2026-12-05 at 21.45.37.jpeg",
-        "prixBase": 4000,
-        "materiau": "metal",
-        "description": "Bracelet personnalisable par gravure laser, sobre et élégant."
-      },
-      {
-        "id": "bracelet-fin-acier-grave-3",
-        "nom": "Bracelet Fin Acier Gravé — Variante 3",
+        "id": "gourmette-fin-acier-grave-3",
+        "nom": "Gourmette Acier Gravée — Variante 3",
         "image": "/images/produits/WhatsApp Image 2026-12-05 at 21.45.38 (1).jpeg",
-        "prixBase": 4000,
+        "prixBase": 8000,
         "materiau": "metal",
-        "description": "Bracelet personnalisable par gravure laser, sobre et élégant."
-      },
-      {
-        "id": "bracelet-jonc-grave-3",
-        "nom": "Bracelet Jonc Gravé — Variante 3",
-        "image": "/images/produits/WhatsApp Image 2026-12-05 at 21.45.38 (3).jpeg",
-        "prixBase": 4000,
-        "materiau": "metal",
-        "description": "Bracelet personnalisable par gravure laser, sobre et élégant."
-      },
-      {
-        "id": "bracelet-fin-acier-grave-4",
-        "nom": "Bracelet Fin Acier Gravé — Variante 4",
-        "image": "/images/produits/WhatsApp Image 2026-12-05 at 21.45.38.jpeg",
-        "prixBase": 4000,
-        "materiau": "metal",
-        "description": "Bracelet personnalisable par gravure laser, sobre et élégant."
-      },
-      {
-        "id": "bracelet-corde-personnalise-3",
-        "nom": "Bracelet Corde Personnalisé — Variante 3",
-        "image": "/images/produits/WhatsApp Image 2026-12-05 at 21.45.39 (2).jpeg",
-        "prixBase": 3000,
-        "materiau": "metal",
-        "description": "Bracelet personnalisable par gravure laser, sobre et élégant."
-      },
-      {
-        "id": "bracelet-jonc-grave-4",
-        "nom": "Bracelet Jonc Gravé — Variante 4",
-        "image": "/images/produits/WhatsApp Image 2026-12-05 at 21.45.39 (3).jpeg",
-        "prixBase": 4000,
-        "materiau": "metal",
-        "description": "Bracelet personnalisable par gravure laser, sobre et élégant."
-      },
-      {
-        "id": "bracelet-corde-grave-falone",
-        "nom": "Bracelet Corde Gravé Falone",
-        "image": "/images/produits/bracelet-corde-falone.jpg",
-        "prixBase": 3000,
-        "materiau": "metal",
-        "description": "Bracelet personnalisable par gravure laser, sobre et élégant."
-      },
-      {
-        "id": "bracelet-femme-calligraphie-arabe",
-        "nom": "Bracelet Femme Calligraphie Arabe",
-        "image": "/images/produits/bracelet-femme-arabe.jpg",
-        "prixBase": 4000,
-        "materiau": "metal",
-        "description": "Bracelet personnalisable par gravure laser, sobre et élégant."
-      },
-      {
-        "id": "bracelet-femme-argente-ej",
-        "nom": "Bracelet Femme Argenté Élégance",
-        "image": "/images/produits/bracelet-femme-ej.jpg",
-        "prixBase": 4000,
-        "materiau": "metal",
-        "description": "Bracelet personnalisable par gravure laser, sobre et élégant."
-      },
-      {
-        "id": "bracelet-femme-dore-fin-jummie",
-        "nom": "Bracelet Femme Doré Fin",
-        "image": "/images/produits/bracelet-femme-jummie.jpg",
-        "prixBase": 4000,
-        "materiau": "metal",
-        "description": "Bracelet personnalisable par gravure laser, sobre et élégant."
+        "description": "Gourmette personnalisable par gravure laser, un bijou de caractère."
       }
     ]
   },
@@ -792,22 +788,6 @@ export const categories = [
         "prixBase": 8000,
         "materiau": "bois-cuir",
         "description": "Agenda personnalisable par gravure laser, un allié raffiné pour organiser vos journées."
-      },
-      {
-        "id": "coffret-stylos-bois-graves",
-        "nom": "Coffret Stylos Bois Gravés",
-        "image": "/images/produits/stylos-bois.jpg",
-        "prixBase": 8000,
-        "materiau": "bois-cuir",
-        "description": "Agenda personnalisable par gravure laser, un allié raffiné pour organiser vos journées."
-      },
-      {
-        "id": "coffret-stylos-graves",
-        "nom": "Coffret Stylos Gravés",
-        "image": "/images/produits/stylos-coffret.jpg",
-        "prixBase": 8000,
-        "materiau": "bois-cuir",
-        "description": "Agenda personnalisable par gravure laser, un allié raffiné pour organiser vos journées."
       }
     ]
   },
@@ -818,7 +798,7 @@ export const categories = [
       {
         "id": "portefeuille-cuir-signature",
         "nom": "Portefeuille Cuir Signature",
-        "image": "/images/produits/A-IDENTIFIER-item.jpg",
+        "image": "/images/produits/WhatsApp Image 2026-12-05 at 21.40.14.jpeg",
         "prixBase": 5000,
         "materiau": "bois-cuir",
         "description": "Portefeuille en cuir personnalisable par gravure laser, chic et pratique."
@@ -858,7 +838,7 @@ export const categories = [
       {
         "id": "portefeuille-cuir-personnalise-5",
         "nom": "Portefeuille Cuir Personnalisé — Variante 5",
-        "image": "/images/produits/WhatsApp Image 2026-12-05 at 21.40.14.jpeg",
+        "image": "/images/produits/portefeuille-noir-love.jpg",
         "prixBase": 5000,
         "materiau": "bois-cuir",
         "description": "Portefeuille en cuir personnalisable par gravure laser, chic et pratique."
@@ -905,12 +885,4 @@ export const categories = [
       }
     ]
   }
-];
-
-export function findProductById(id) {
-  for (const category of categories) {
-    const article = category.articles.find((a) => a.id === id)
-    if (article) return { article: { ...article, prix: article.prix ?? article.prixBase ?? 0 }, category }
-  }
-  return null
-}
+]

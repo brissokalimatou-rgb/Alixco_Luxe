@@ -6,7 +6,7 @@ import { useCatalogue } from '../data/CatalogueContext'
 import ProductCard from '../components/ProductCard'
 
 const TOUT = 'Tout'
-const ORDRE_CATEGORIES = ['Gourdes', 'Colliers', 'Montres', 'Gourmettes', 'Bracelets', 'Agendas']
+const ORDRE_CATEGORIES = ['Gourdes', 'Colliers', 'Montres', 'Bracelets', 'Agendas', 'Portefeuilles']
 
 
 function norm(str) {

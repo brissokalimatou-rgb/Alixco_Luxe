@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { NavLink, Link } from 'react-router-dom'
 import { Menu, X } from 'lucide-react'
-import LogoAlixco from './LogoAlixco'
 import ThemeToggle from './ThemeToggle'
 
 const NAV_LINKS = [
@@ -18,19 +17,18 @@ export default function Header({ isDarkMode, toggleDarkMode }) {
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 border-b border-[#C59B27]/30 bg-[#FAF8F5]/95 backdrop-blur-sm transition-colors duration-300 dark:border-[#C59B27]/20 dark:bg-[#233329]/95">
+    <header className="border-b border-[#C59B27]/30 bg-[#FAF8F5]/95 backdrop-blur-sm transition-colors duration-300 dark:border-[#C59B27]/20 dark:bg-[#233329]/95">
       <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-4 px-4 sm:h-20 sm:px-6 lg:px-10">
         <Link
           to="/"
-          className="group flex min-w-0 shrink items-center gap-2.5 sm:gap-3"
+          className="group flex min-w-0 shrink items-center"
           aria-label="Alixco Luxe - Accueil"
         >
-          <LogoAlixco size="sm" className="shrink-0 transition-transform duration-300 group-hover:scale-[1.03]" />
           <span className="flex min-w-0 items-baseline leading-none">
-            <span className="font-title text-2xl font-bold tracking-tight text-cuivre sm:text-[1.7rem]">
+            <span className="font-title text-2xl font-bold tracking-tight text-cuivre sm:text-[1.85rem]">
               Alixco
             </span>
-            <span className="ml-1.5 font-title text-2xl font-light italic tracking-wide text-vert-profond dark:text-[#F4F1EA] sm:text-[1.7rem]">
+            <span className="ml-1.5 font-title text-2xl font-light italic tracking-wide text-vert-profond dark:text-[#F4F1EA] sm:text-[1.85rem]">
               Luxe
             </span>
           </span>

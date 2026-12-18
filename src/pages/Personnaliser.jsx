@@ -4,7 +4,7 @@ import { ShoppingBag, Check, AlertCircle, Copy, Store, Truck } from 'lucide-reac
 import BoutonFermer from '../components/BoutonFermer'
 import BoutonRetour from '../components/BoutonRetour'
 import { useCatalogue } from '../data/CatalogueContext'
-import { afficherPrix, buildWhatsappUrl, WHATSAPP_NUMBER } from '../lib/format'
+import { afficherPrix, buildWhatsappUrl, WHATSAPP_NUMBER, genererIdCommande } from '../lib/format'
 import { creerCommande } from '../lib/api'
 
 const AUTRE_EMPLACEMENT = 'Autre emplacement à préciser'
@@ -93,6 +93,9 @@ function getCouleursForProduit(categoryId, article) {
   if (categoryId === 'bracelets' || categoryId === 'bracelets-acier' || categoryId === 'gourmettes') {
     return COULEURS_PAR_CATEGORIE.metal
   }
+  if (categoryId === 'portefeuilles') {
+    return COULEURS_PAR_CATEGORIE.portefeuilles
+  }
   return COULEURS_PAR_CATEGORIE[categoryId] || COULEURS_DEFAUT
 }
 
@@ -147,15 +150,23 @@ export default function Personnaliser() {
   const [apiError, setApiError] = useState('')
   const [copied, setCopied] = useState(false)
 
+  const isGourde = result?.category?.id === 'gourdes'
+  const typeGourdeOptions = ['Isothermique', 'Bois']
+  const [typeGourde, setTypeGourde] = useState('')
+  const typeGourdeEffectif = isGourde
+    ? (typeGourdeOptions.includes(typeGourde) ? typeGourde : (result?.article?.typeGourde || 'Isothermique'))
+    : null
   const emplacements = useMemo(
     () => getEmplacements(result?.category?.id, result?.article),
     [result?.category?.id, result?.article],
   )
-  const couleurs = useMemo(
-    () => getCouleursForProduit(result?.category?.id, result?.article),
-    [result?.category?.id, result?.article],
-  )
-  const couleurEffective = couleur && couleurs.some((c) => c.nom === couleur) ? couleur : (couleurs[0]?.nom || '')
+  const couleursDisponibles = useMemo(() => {
+    if (isGourde && typeGourdeEffectif !== 'Isothermique') return []
+    return getCouleursForProduit(result?.category?.id, result?.article)
+  }, [isGourde, typeGourdeEffectif, result?.category?.id, result?.article])
+  const couleurEffective = !isGourde || typeGourdeEffectif === 'Isothermique'
+    ? (couleur && couleursDisponibles.some((c) => c.nom === couleur) ? couleur : (couleursDisponibles[0]?.nom || ''))
+    : 'Naturel (bois)'
 
   if (!result) {
     return (
@@ -197,7 +208,8 @@ export default function Personnaliser() {
 
   const validate = () => {
     const e = {}
-    if (!couleurEffective) e.couleur = 'Choisissez une couleur'
+    if (isGourde && !typeGourdeEffectif) e.typeGourde = 'Choisissez le type de gourde'
+    if (couleursDisponibles.length > 0 && !couleurEffective) e.couleur = 'Choisissez une couleur'
     if (!emplacement) e.emplacement = "Choisissez l'emplacement / la disposition de la gravure"
     if (emplacement === AUTRE_EMPLACEMENT && !emplacementAutre.trim()) e.emplacementAutre = "Précisez l'emplacement souhaité"
     if (!form.nom.trim()) e.nom = 'Le nom et prénom sont requis'
@@ -220,55 +232,75 @@ export default function Personnaliser() {
     }
     setSubmitting(true)
     setApiError('')
-    try {
-      const commande = await creerCommande({
-        client_nom: form.nom.trim(),
-        client_telephone: form.whatsapp.trim(),
-        client_ville: lieuLivraison,
-        article_nom: article.nom,
-        materiau: categoryNom,
-        texte_gravure: gravure.trim(),
-        police,
-        couleur_gravure: couleurEffective,
-        emplacement_gravure: emplacementFinal,
-        remarques_gravure: remarques,
-        prix_total: prix,
-      })
-      const reference = commande?.reference || commande?.id || ''
-      setOrderId(reference)
-      const message = [
-        'Bonjour Alixco Luxe, je souhaite finaliser une commande personnalisée.',
-        '',
-        `Référence : ${reference || 'en cours'}`,
-        '',
-        "--- Aperçu de l'article choisi ---",
-        `Aperçu modèle : ${article.nom} — ${categoryNom}`,
-        `Lien de l'aperçu : ${apercuUrl}`,
-        `Catégorie : ${categoryNom}`,
-        `Couleur choisie : ${couleurEffective}`,
-        `Prix : ${afficherPrix(prix)} FCFA`,
-        `Texte gravé : ${gravure.trim() || 'Aucune gravure'}`,
-        `Police : ${police}`,
-        `Emplacement / disposition : ${emplacementFinal || '-'}`,
-        `Consignes particulières : ${consignes.trim() || 'Aucune'}`,
-        '',
-        '--- Coordonnées client ---',
-        `Nom et prénom : ${form.nom.trim()}`,
-        `Téléphone / WhatsApp : ${form.whatsapp.trim()}`,
-        `Mode de réception : ${modeReception === 'livraison' ? 'Livraison' : 'Retrait en boutique'}`,
-        ...(modeReception === 'livraison'
-          ? [`Ville : ${form.ville.trim()}`, `Quartier : ${form.quartier.trim()}`]
-          : []),
-        `Note complémentaire : ${form.notes.trim() || 'Non précisée'}`,
-      ].join('\n')
-      const whatsappUrl = buildWhatsappUrl(WHATSAPP_NUMBER, message)
-      setSubmitted(true)
-      window.open(whatsappUrl, '_blank', 'noopener,noreferrer')
-    } catch (err) {
-      setApiError(err.message || "Erreur lors de l'enregistrement de la commande.")
-    } finally {
-      setSubmitting(false)
+    const referenceLocale = genererIdCommande()
+    const payload = {
+      client_nom: form.nom.trim(),
+      client_telephone: form.whatsapp.trim(),
+      client_ville: lieuLivraison,
+      article_nom: article.nom,
+      materiau: isGourde ? `Gourde ${typeGourdeEffectif}` : categoryNom,
+      texte_gravure: gravure.trim(),
+      police,
+      couleur_gravure: couleurEffective,
+      emplacement_gravure: emplacementFinal,
+      remarques_gravure: remarques,
+      prix_total: prix,
     }
+    let reference = referenceLocale
+    try {
+      const commande = await creerCommande(payload)
+      reference = commande?.reference || commande?.id || referenceLocale
+    } catch {
+      reference = referenceLocale
+    }
+
+    const commandeLocale = {
+      reference,
+      statut: 'en cours',
+      createdAt: new Date().toISOString(),
+      ...payload,
+    }
+    try {
+      const key = 'alixco_commandes_locales'
+      const existantes = JSON.parse(localStorage.getItem(key) || '[]')
+      existantes.unshift(commandeLocale)
+      localStorage.setItem(key, JSON.stringify(existantes.slice(0, 50)))
+      localStorage.setItem('alixco_derniere_commande', JSON.stringify(commandeLocale))
+    } catch {
+      // stockage local indisponible : la commande reste transmise via WhatsApp
+    }
+
+    setOrderId(reference)
+    const message = [
+      'Bonjour Alixco Luxe, je souhaite finaliser une commande personnalisée.',
+      '',
+      `Référence : ${reference}`,
+      '',
+      "--- Aperçu de l'article choisi ---",
+      `Aperçu modèle : ${article.nom} — ${categoryNom}`,
+      `Lien de l'aperçu : ${apercuUrl}`,
+      `Catégorie : ${categoryNom}`,
+      ...(isGourde ? [`Type / matière : ${typeGourdeEffectif}`] : []),
+      `Couleur choisie : ${couleurEffective}`,
+      `Prix : ${afficherPrix(prix)} FCFA`,
+      `Texte gravé : ${gravure.trim() || 'Aucune gravure'}`,
+      `Police : ${police}`,
+      `Emplacement / disposition : ${emplacementFinal || '-'}`,
+      `Consignes particulières : ${consignes.trim() || 'Aucune'}`,
+      '',
+      '--- Coordonnées client ---',
+      `Nom et prénom : ${form.nom.trim()}`,
+      `Téléphone / WhatsApp : ${form.whatsapp.trim()}`,
+      `Mode de réception : ${modeReception === 'livraison' ? 'Livraison' : 'Retrait en boutique'}`,
+      ...(modeReception === 'livraison'
+        ? [`Ville : ${form.ville.trim()}`, `Quartier : ${form.quartier.trim()}`]
+        : []),
+      `Note complémentaire : ${form.notes.trim() || 'Non précisée'}`,
+    ].join('\n')
+    const whatsappUrl = buildWhatsappUrl(WHATSAPP_NUMBER, message)
+    setSubmitted(true)
+    setSubmitting(false)
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer')
   }
 
   const handleChange = (field) => (e) => {
@@ -312,6 +344,7 @@ export default function Personnaliser() {
     `Aperçu modèle : ${article.nom} — ${categoryNom}`,
     `Lien de l'aperçu : ${apercuUrl}`,
     `Catégorie : ${categoryNom}`,
+    ...(isGourde ? [`Type / matière : ${typeGourdeEffectif}`] : []),
     `Couleur choisie : ${couleurEffective}`,
     `Prix : ${afficherPrix(prix)} FCFA`,
     `Texte gravé : ${gravure.trim() || 'Aucune gravure'}`,
@@ -375,48 +408,78 @@ export default function Personnaliser() {
 
           <div className="my-6 h-px bg-[#233329]/10 dark:bg-[#C59B27]/20" />
 
-          <div className="space-y-5">
-            <div>
-              <p className="font-body text-sm font-medium text-[#233329] dark:text-[#F4F1EA]">
-                Couleur du produit <span className="text-red-500">*</span>
-              </p>
-              <div className="mt-3 flex flex-wrap gap-3">
-                {couleurs.map((c) => {
-                  const actif = couleurEffective === c.nom
-                  const checkDark = ['Blanc perle', 'Beige crème', 'Beige / Doré', 'Argent (Argenté)', 'Argent', 'Or (Doré)'].includes(c.nom)
-                  return (
-                    <button
-                      key={c.nom}
-                      type="button"
-                      onClick={() => { setCouleur(c.nom); if (errors.couleur) setErrors((p) => ({ ...p, couleur: undefined })) }}
-                      className="group flex flex-col items-center gap-2"
-                      aria-pressed={actif}
-                      aria-label={`Couleur ${c.nom}`}
-                      title={c.nom}
-                    >
-                      <span className={`relative flex h-10 w-10 items-center justify-center rounded-full transition ${actif ? 'ring-2 ring-[#C59B27] ring-offset-2 ring-offset-[#FAF8F5] dark:ring-offset-[#111A15]' : 'ring-1 ring-[#233329]/15 hover:ring-[#C59B27]/60 dark:ring-[#C59B27]/25'}`}>
-                        <span className={`h-8 w-8 rounded-full ${c.bord ? 'border border-[#233329]/15' : ''}`} style={{ backgroundColor: c.hex }} />
-                        {actif && <Check size={14} className={`absolute ${checkDark ? 'text-[#233329]' : 'text-white'}`} strokeWidth={3} />}
-                      </span>
-                      <span className={`max-w-[72px] text-center font-body text-[11px] leading-tight ${actif ? 'font-semibold text-[#C59B27]' : 'text-[#233329]/60 dark:text-[#B4BEB7]'}`}>{c.nom}</span>
-                    </button>
-                  )
-                })}
+          <div className="space-y-4">
+            {isGourde && (
+              <div>
+                <p className="font-body text-sm font-medium text-[#233329] dark:text-[#F4F1EA]">
+                  Type / matière <span className="text-red-500">*</span>
+                </p>
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  {typeGourdeOptions.map((opt) => {
+                    const actif = typeGourdeEffectif === opt
+                    return (
+                      <button
+                        key={opt}
+                        type="button"
+                        onClick={() => { setTypeGourde(opt); setCouleur(''); if (errors.typeGourde) setErrors((p) => ({ ...p, typeGourde: undefined })) }}
+                        className={`rounded-xl border px-3 py-2.5 font-body text-sm font-medium transition ${actif ? 'border-[#C59B27] bg-[#C59B27]/10 text-[#233329] ring-1 ring-[#C59B27]/30 dark:text-[#F4F1EA]' : 'border-[#233329]/15 bg-white text-[#233329]/75 hover:border-[#C59B27]/50 dark:border-[#C59B27]/20 dark:bg-[#1E2E25] dark:text-[#B4BEB7]'}`}
+                        aria-pressed={actif}
+                      >
+                        {opt}
+                      </button>
+                    )
+                  })}
+                </div>
+                <p className="mt-1.5 font-body text-[11px] text-[#233329]/55 dark:text-[#B4BEB7]">
+                  {typeGourdeEffectif === 'Bois' ? 'Finition bois naturel — la gravure ressort sur le bois.' : 'Gourde isotherme — choisissez la couleur ci-dessous.'}
+                </p>
+                {errors.typeGourde && <p className="mt-1 flex items-center gap-1 font-body text-xs text-red-500"><AlertCircle size={12} /> {errors.typeGourde}</p>}
               </div>
-              {errors.couleur && <p className="mt-2 flex items-center gap-1 font-body text-xs text-red-500"><AlertCircle size={12} /> {errors.couleur}</p>}
-            </div>
+            )}
+
+            {couleursDisponibles.length > 0 && (
+              <div>
+                <p className="font-body text-sm font-medium text-[#233329] dark:text-[#F4F1EA]">
+                  Couleur du produit <span className="text-red-500">*</span>
+                </p>
+                <div className="mt-2 flex flex-wrap gap-3">
+                  {couleursDisponibles.map((c) => {
+                    const actif = couleurEffective === c.nom
+                    const checkDark = ['Blanc perle', 'Beige crème', 'Beige / Doré', 'Argent (Argenté)', 'Argent', 'Or (Doré)'].includes(c.nom)
+                    return (
+                      <button
+                        key={c.nom}
+                        type="button"
+                        onClick={() => { setCouleur(c.nom); if (errors.couleur) setErrors((p) => ({ ...p, couleur: undefined })) }}
+                        className="group flex flex-col items-center gap-1.5"
+                        aria-pressed={actif}
+                        aria-label={`Couleur ${c.nom}`}
+                        title={c.nom}
+                      >
+                        <span className={`relative flex h-9 w-9 items-center justify-center rounded-full transition ${actif ? 'ring-2 ring-[#C59B27] ring-offset-2 ring-offset-[#FAF8F5] dark:ring-offset-[#111A15]' : 'ring-1 ring-[#233329]/15 hover:ring-[#C59B27]/60 dark:ring-[#C59B27]/25'}`}>
+                          <span className={`h-7 w-7 rounded-full ${c.bord ? 'border border-[#233329]/15' : ''}`} style={{ backgroundColor: c.hex }} />
+                          {actif && <Check size={13} className={`absolute ${checkDark ? 'text-[#233329]' : 'text-white'}`} strokeWidth={3} />}
+                        </span>
+                        <span className={`max-w-[68px] text-center font-body text-[10px] leading-tight ${actif ? 'font-semibold text-[#C59B27]' : 'text-[#233329]/60 dark:text-[#B4BEB7]'}`}>{c.nom}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+                {errors.couleur && <p className="mt-2 flex items-center gap-1 font-body text-xs text-red-500"><AlertCircle size={12} /> {errors.couleur}</p>}
+              </div>
+            )}
 
             <div>
               <label htmlFor="emplacement" className="font-body text-sm font-medium text-[#233329] dark:text-[#F4F1EA]">
-                Emplacement & disposition de la gravure <span className="text-red-500">*</span>
+                Emplacement / disposition <span className="text-red-500">*</span>
               </label>
               <select
                 id="emplacement"
                 value={emplacement}
                 onChange={(e) => { setEmplacement(e.target.value); if (errors.emplacement) setErrors((p) => ({ ...p, emplacement: undefined })) }}
-                className={`mt-2 w-full rounded-xl border bg-white px-4 py-3 font-body text-sm text-[#233329] outline-none transition-colors focus:ring-2 focus:ring-[#C59B27]/20 dark:bg-[#1E2E25] dark:text-[#F4F1EA] ${errors.emplacement ? 'border-red-400' : 'border-[#233329]/15 focus:border-[#C59B27] dark:border-[#C59B27]/20 dark:focus:border-[#D4AE3A]'}`}
+                className={`mt-1.5 w-full rounded-lg border bg-white px-3 py-2.5 font-body text-sm text-[#233329] outline-none transition-colors focus:ring-2 focus:ring-[#C59B27]/20 dark:bg-[#1E2E25] dark:text-[#F4F1EA] ${errors.emplacement ? 'border-red-400' : 'border-[#233329]/15 focus:border-[#C59B27] dark:border-[#C59B27]/20 dark:focus:border-[#D4AE3A]'}`}
               >
-                <option value="">Choisir l'emplacement / la disposition…</option>
+                <option value="">Choisir l'emplacement…</option>
                 {emplacements.map((opt) => (
                   <option key={opt} value={opt}>{opt}</option>
                 ))}
@@ -427,8 +490,8 @@ export default function Personnaliser() {
                   type="text"
                   value={emplacementAutre}
                   onChange={(e) => { setEmplacementAutre(e.target.value); if (errors.emplacementAutre) setErrors((p) => ({ ...p, emplacementAutre: undefined })) }}
-                  placeholder="Précisez l'emplacement exact (ex : côté gauche, dos, sous le prénom…)"
-                  className={`mt-3 w-full rounded-xl border bg-white px-4 py-3 font-body text-sm text-[#233329] placeholder-[#233329]/35 outline-none transition-colors focus:ring-2 focus:ring-[#C59B27]/20 dark:bg-[#1E2E25] dark:text-[#F4F1EA] dark:placeholder-[#B4BEB7]/70 ${errors.emplacementAutre ? 'border-red-400' : 'border-[#233329]/15 focus:border-[#C59B27] dark:border-[#C59B27]/20 dark:focus:border-[#D4AE3A]'}`}
+                  placeholder="Précisez l'emplacement exact…"
+                  className={`mt-2 w-full rounded-lg border bg-white px-3 py-2.5 font-body text-sm text-[#233329] placeholder-[#233329]/35 outline-none transition-colors focus:ring-2 focus:ring-[#C59B27]/20 dark:bg-[#1E2E25] dark:text-[#F4F1EA] dark:placeholder-[#B4BEB7]/70 ${errors.emplacementAutre ? 'border-red-400' : 'border-[#233329]/15 focus:border-[#C59B27] dark:border-[#C59B27]/20 dark:focus:border-[#D4AE3A]'}`}
                 />
               )}
               {errors.emplacementAutre && <p className="mt-1 flex items-center gap-1 font-body text-xs text-red-500"><AlertCircle size={12} /> {errors.emplacementAutre}</p>}
@@ -443,29 +506,32 @@ export default function Personnaliser() {
               </div>
               <textarea
                 id="gravure"
-                rows={3}
+                rows={2}
                 maxLength={40}
                 value={gravure}
                 onChange={(e) => setGravure(e.target.value)}
                 placeholder="Ex : ASIYA, Joyeux Anniversaire Marie…"
-                style={{ ...getPoliceStyle(police), fontSize: '1.25rem', lineHeight: '1.6' }}
-                className="mt-2 w-full resize-none rounded-xl border border-[#233329]/15 bg-white px-4 py-3 text-[#233329] placeholder-[#233329]/35 outline-none transition-colors focus:border-[#C59B27] focus:ring-2 focus:ring-[#C59B27]/20 dark:border-[#C59B27]/20 dark:bg-[#1E2E25] dark:text-[#F4F1EA] dark:placeholder-[#B4BEB7]/70 dark:focus:border-[#D4AE3A]"
+                style={{ ...getPoliceStyle(police), fontSize: '1.1rem', lineHeight: '1.5' }}
+                className="mt-1.5 w-full resize-none rounded-lg border border-[#233329]/15 bg-white px-3 py-2.5 text-[#233329] placeholder-[#233329]/35 outline-none transition-colors focus:border-[#C59B27] focus:ring-2 focus:ring-[#C59B27]/20 dark:border-[#C59B27]/20 dark:bg-[#1E2E25] dark:text-[#F4F1EA] dark:placeholder-[#B4BEB7]/70 dark:focus:border-[#D4AE3A]"
               />
-              <p className="mt-2 font-body text-[11px] leading-relaxed text-[#233329]/55 dark:text-[#B4BEB7]">
-                <span className="font-semibold text-[#C59B27]">Note :</span> l&apos;orthographe, la casse et les espaces saisis seront strictement respectés lors de la gravure.
-              </p>
+              <div className="mt-2 flex items-start gap-2 rounded-lg border border-amber-300/70 bg-amber-50 px-3 py-2 dark:border-[#C59B27]/40 dark:bg-[#C59B27]/10">
+                <AlertCircle size={14} className="mt-0.5 shrink-0 text-amber-700 dark:text-[#E7C96A]" />
+                <p className="font-body text-[11px] leading-relaxed text-amber-900 dark:text-[#F2E6BF]">
+                  <span className="font-semibold">Important :</span> l&apos;orthographe, la casse et les espaces saisis seront strictement respectés lors de la gravure. Merci de vérifier avant de valider.
+                </p>
+              </div>
             </div>
 
             <div>
               <label htmlFor="police" className="font-body text-sm font-medium text-[#233329] dark:text-[#F4F1EA]">
                 Style de police
               </label>
-              <div className="relative mt-2">
+              <div className="relative mt-1.5">
                 <select
                   id="police"
                   value={police}
                   onChange={(e) => setPolice(e.target.value)}
-                  className="w-full appearance-none rounded-xl border border-[#233329]/15 bg-white px-4 py-3 pr-10 font-body text-sm text-[#233329] outline-none transition-colors focus:border-[#C59B27] focus:ring-2 focus:ring-[#C59B27]/20 dark:border-[#C59B27]/20 dark:bg-[#1E2E25] dark:text-[#F4F1EA] dark:focus:border-[#D4AE3A]"
+                  className="w-full appearance-none rounded-lg border border-[#233329]/15 bg-white px-3 py-2.5 pr-9 font-body text-sm text-[#233329] outline-none transition-colors focus:border-[#C59B27] focus:ring-2 focus:ring-[#C59B27]/20 dark:border-[#C59B27]/20 dark:bg-[#1E2E25] dark:text-[#F4F1EA] dark:focus:border-[#D4AE3A]"
                   style={getPoliceStyle(police)}
                 >
                   {['Calligraphie', 'Manuscrite', 'Serif', 'Sans-serif', 'Affiche', 'Monogramme'].map((group) => (
@@ -478,39 +544,38 @@ export default function Personnaliser() {
                     </optgroup>
                   ))}
                 </select>
-                <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#233329]/50 dark:text-[#B4BEB7]" aria-hidden="true">▾</span>
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#233329]/50 dark:text-[#B4BEB7]" aria-hidden="true">▾</span>
               </div>
-              <p className="mt-2 font-body text-xs text-[#233329]/50 dark:text-[#B4BEB7]">
-                La police sélectionnée s'applique en temps réel à votre texte.
-              </p>
             </div>
 
             <div>
               <label htmlFor="consignes" className="font-body text-sm font-medium text-[#233329] dark:text-[#F4F1EA]">
-                Consignes particulières / Précisions <span className="text-[#233329]/40 dark:text-[#B4BEB7]/80">(optionnel)</span>
+                Consignes particulières <span className="text-[#233329]/40 dark:text-[#B4BEB7]/80">(optionnel)</span>
               </label>
               <textarea
                 id="consignes"
-                rows={3}
+                rows={2}
                 value={consignes}
                 onChange={(e) => setConsignes(e.target.value)}
-                placeholder="Ex : ajouter un cœur après le prénom, symbole infini, écriture fine, respecter les majuscules…"
-                className="mt-2 w-full resize-none rounded-xl border border-[#233329]/15 bg-white px-4 py-3 font-body text-sm text-[#233329] placeholder-[#233329]/35 outline-none transition-colors focus:border-[#C59B27] focus:ring-2 focus:ring-[#C59B27]/20 dark:border-[#C59B27]/20 dark:bg-[#1E2E25] dark:text-[#F4F1EA] dark:placeholder-[#B4BEB7]/70 dark:focus:border-[#D4AE3A]"
+                placeholder="Ex : ajouter un cœur, symbole infini, respecter les majuscules…"
+                className="mt-1.5 w-full resize-none rounded-lg border border-[#233329]/15 bg-white px-3 py-2.5 font-body text-sm text-[#233329] placeholder-[#233329]/35 outline-none transition-colors focus:border-[#C59B27] focus:ring-2 focus:ring-[#C59B27]/20 dark:border-[#C59B27]/20 dark:bg-[#1E2E25] dark:text-[#F4F1EA] dark:placeholder-[#B4BEB7]/70 dark:focus:border-[#D4AE3A]"
               />
             </div>
           </div>
 
-          <div className="mt-5 rounded-xl border border-[#C59B27]/30 bg-[#C59B27]/[0.08] p-4 dark:bg-[#C59B27]/10">
-            <p className="font-body text-xs uppercase tracking-wider text-[#C59B27]">
+          <div className="mt-4 rounded-lg border border-[#C59B27]/30 bg-[#C59B27]/[0.08] px-4 py-3 dark:bg-[#C59B27]/10">
+            <p className="font-body text-[11px] uppercase tracking-wider text-[#C59B27]">
               Aperçu de la gravure
             </p>
             <p
-              className={`mt-2 break-words text-2xl text-[#233329] dark:text-[#F4F1EA] ${gravure.trim() ? '' : 'opacity-40'}`}
+              className={`mt-1.5 break-words text-xl text-[#233329] dark:text-[#F4F1EA] ${gravure.trim() ? '' : 'opacity-40'}`}
               style={getPoliceStyle(police)}
             >
               « {gravurePreview} »
             </p>
-            <p className="mt-2 font-body text-xs text-[#233329]/55 dark:text-[#B4BEB7]">{emplacementFinal || 'Emplacement à confirmer'} · {police}</p>
+            <p className="mt-1.5 font-body text-[11px] text-[#233329]/55 dark:text-[#B4BEB7]">
+              {isGourde ? `${typeGourdeEffectif} · ` : ''}{emplacementFinal || 'Emplacement à confirmer'} · {police}
+            </p>
           </div>
 
           <button
@@ -553,7 +618,7 @@ export default function Personnaliser() {
                 </div>
                 <p className="mt-5 font-body text-[11px] font-semibold uppercase tracking-[0.22em] text-[#C59B27]">Alixco Luxe</p>
                 <h2 className="mt-2 font-title text-3xl font-bold text-[#233329] dark:text-[#F4F1EA]">
-                  Commande enregistrée
+                  Commande bien prise en compte
                 </h2>
                 <div className="mx-auto mt-4 inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 py-2 dark:border-amber-500/30 dark:bg-amber-500/10">
                   <span className="h-2 w-2 rounded-full bg-amber-500" aria-hidden="true" />
@@ -582,7 +647,8 @@ export default function Personnaliser() {
                       <img src={article.image} alt={article.nom} className="h-14 w-14 rounded-lg object-cover" />
                       <div>
                         <p className="font-body text-sm text-[#233329] dark:text-[#F4F1EA]"><span className="text-[#233329]/50 dark:text-[#B4BEB7]">Article :</span> {article.nom}</p>
-                        <p className="font-body text-sm text-[#233329] dark:text-[#F4F1EA]"><span className="text-[#233329]/50 dark:text-[#B4BEB7]">Couleur :</span> {couleurEffective}</p>
+                        {isGourde && <p className="font-body text-sm text-[#233329] dark:text-[#F4F1EA]"><span className="text-[#233329]/50 dark:text-[#B4BEB7]">Type / matière :</span> {typeGourdeEffectif}</p>}
+                    <p className="font-body text-sm text-[#233329] dark:text-[#F4F1EA]"><span className="text-[#233329]/50 dark:text-[#B4BEB7]">Couleur :</span> {couleurEffective}</p>
                       </div>
                     </div>
                     <p className="font-body text-sm text-[#233329] dark:text-[#F4F1EA]"><span className="text-[#233329]/50 dark:text-[#B4BEB7]">Gravure :</span> <span style={getPoliceStyle(police)}>{gravure.trim() || 'Aucune'}</span></p>
@@ -614,7 +680,8 @@ export default function Personnaliser() {
                       <img src={article.image} alt={article.nom} className="h-14 w-14 rounded-lg object-cover" />
                       <div>
                         <p className="font-body text-sm text-[#233329] dark:text-[#F4F1EA]"><span className="text-[#233329]/50 dark:text-[#B4BEB7]">Article :</span> {article.nom}</p>
-                        <p className="font-body text-sm text-[#233329] dark:text-[#F4F1EA]"><span className="text-[#233329]/50 dark:text-[#B4BEB7]">Couleur :</span> {couleurEffective}</p>
+                        {isGourde && <p className="font-body text-sm text-[#233329] dark:text-[#F4F1EA]"><span className="text-[#233329]/50 dark:text-[#B4BEB7]">Type / matière :</span> {typeGourdeEffectif}</p>}
+                    <p className="font-body text-sm text-[#233329] dark:text-[#F4F1EA]"><span className="text-[#233329]/50 dark:text-[#B4BEB7]">Couleur :</span> {couleurEffective}</p>
                       </div>
                     </div>
                     <p className="font-body text-sm text-[#233329] dark:text-[#F4F1EA]"><span className="text-[#233329]/50 dark:text-[#B4BEB7]">Prix :</span> {afficherPrix(prix)} FCFA</p>

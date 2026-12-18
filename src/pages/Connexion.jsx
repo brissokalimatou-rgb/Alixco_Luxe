@@ -2,8 +2,6 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AlertCircle, Loader2, Lock, ShieldCheck, User } from 'lucide-react'
 import BoutonFermer from '../components/BoutonFermer'
-import LogoAlixco from '../components/LogoAlixco'
-import AdminThemeToggle from '../components/admin/AdminThemeToggle'
 import { api, enregistrerSession, lireSession } from '../lib/api'
 
 function destinationAutorisee(recherche) {
@@ -64,8 +62,7 @@ export default function Connexion() {
         className="pointer-events-none absolute -bottom-28 -left-20 h-72 w-72 rounded-full bg-gold/10"
       />
 
-      <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
-        <AdminThemeToggle />
+      <div className="absolute top-4 right-4 z-20">
         <BoutonFermer
           label="Fermer"
           onFermer={() => navigate('/')}
@@ -84,54 +81,45 @@ export default function Connexion() {
           />
 
           <div className="relative">
-            <div className="flex items-center gap-4">
-              <LogoAlixco size="lg" tone="cream" />
-              <div>
-                <p className="font-title text-3xl leading-none font-bold">
-                  Alixco <span className="text-gold italic">Luxe</span>
-                </p>
-                <p className="mt-2 font-body text-[10px] font-semibold tracking-[0.24em] text-cream/55 uppercase">
-                  Art &amp; Personnalisation
-                </p>
-              </div>
-            </div>
+            <p className="font-title text-3xl leading-none font-bold">
+              Alixco <span className="text-gold italic">Luxe</span>
+            </p>
+            <p className="mt-3 font-body text-[10px] font-semibold tracking-[0.24em] text-cream/55 uppercase">
+              Accès privé
+            </p>
 
-            <h2 className="mt-12 font-title text-3xl leading-tight font-bold">
-              L'atelier à portée
-              <br />
-              de main.
+            <h2 className="mt-14 font-title text-3xl leading-tight font-bold text-cream/95">
+              Bienvenue.
             </h2>
-            <p className="mt-4 max-w-sm font-body text-sm leading-relaxed text-cream/70">
-              Un espace de travail pour suivre les créations et les commandes de
-              la maison.
+            <p className="mt-4 max-w-sm font-body text-sm leading-relaxed text-cream/65">
+              Connectez-vous pour accéder à votre espace.
             </p>
           </div>
 
-          <p className="relative mt-10 border-t border-white/10 pt-5 font-body text-[11px] tracking-wide text-cream/40">
-            Gravure laser &bull; Personnalisation &bull; Livraison partout au Bénin
+          <p className="relative mt-10 border-t border-white/10 pt-5 font-body text-[11px] tracking-wide text-cream/35">
+            Accès réservé
           </p>
         </aside>
 
         <div className="px-5 py-8 sm:px-8 sm:py-10 lg:px-10">
           <div className="flex flex-col items-center text-center lg:hidden">
-            <LogoAlixco size="md" tone="cream" onLight />
-            <p className="mt-3 font-title text-2xl font-bold text-forest">
+            <p className="font-title text-2xl font-bold text-forest">
               Alixco <span className="text-gold italic">Luxe</span>
             </p>
             <p className="mt-1 font-body text-[10px] font-semibold tracking-[0.22em] text-forest/45 uppercase">
-              Art &amp; Personnalisation
+              Accès privé
             </p>
           </div>
 
           <div className="mt-6 lg:mt-0">
             <p className="font-body text-[11px] font-bold tracking-[0.18em] text-gold uppercase">
-              Espace sécurisé
+              Accès sécurisé
             </p>
             <h1 className="mt-2 font-title text-3xl font-bold text-forest sm:text-4xl">
               Connexion
             </h1>
             <p className="mt-2 font-body text-sm leading-relaxed text-forest/55">
-              Connectez-vous pour continuer.
+              Entrez vos identifiants pour continuer.
             </p>
           </div>
 
