@@ -33,3 +33,6 @@ server/*.sqlite-shm
 server/*.sqlite-wal
 # Environnement Python local
 venv-iopaint/
+
+# Environnement Python local
+venv-iopaint/
