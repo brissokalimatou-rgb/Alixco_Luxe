@@ -81,7 +81,7 @@ export default function Temoignages() {
         setPair((prev) => pickPair(prev))
         setPhase('enter')
       }, 450)
-    }, 7000)
+    }, 3000)
     return () => clearInterval(t)
   }, [paused, pair])
 
@@ -103,6 +103,8 @@ export default function Temoignages() {
           className="relative overflow-hidden"
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
+          onTouchStart={() => setPaused(true)}
+          onTouchEnd={() => setPaused(false)}
         >
           <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2">
             <div className={`transform transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${enter ? 'translate-x-0 opacity-100' : '-translate-x-8 opacity-0'}`}>

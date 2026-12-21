@@ -5,14 +5,14 @@ const WHATSAPP_URL = buildWhatsappUrl(
   "Bonjour Alixco Luxe, je souhaiterais avoir plus d'informations sur vos articles personnalisés.",
 )
 
-export default function WhatsAppFloat() {
+export default function WhatsAppFloat({ className = '' }) {
   return (
     <a
       href={WHATSAPP_URL}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Contacter Alixco Luxe sur WhatsApp"
-      className="whatsapp-pulse fixed bottom-4 right-4 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_10px_24px_rgba(37,211,102,0.35)] transition-transform duration-300 hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF8F5] dark:focus-visible:ring-offset-[#1A1F1C] sm:bottom-6 sm:right-6 sm:h-[58px] sm:w-[58px]"
+      className={`whatsapp-pulse fixed bottom-4 right-4 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_10px_24px_rgba(37,211,102,0.35)] transition-transform duration-300 hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF8F5] dark:focus-visible:ring-offset-[#1A1F1C] sm:bottom-6 sm:right-6 sm:h-[58px] sm:w-[58px] ${className}`}
     >
       <span className="absolute inset-0 rounded-full ring-1 ring-white/25" aria-hidden="true" />
       <svg className="relative z-10 h-7 w-7 sm:h-[30px] sm:w-[30px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

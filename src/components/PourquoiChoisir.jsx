@@ -23,7 +23,7 @@ const engagements = [
 ]
 
 const stats = [
-  { value: 120, suffix: '+', label: 'Créations personnalisées' },
+  { value: 800, suffix: '+', label: 'Créations livrées' },
   { value: 98, suffix: '%', label: 'Clients satisfaits' },
   { value: 100, suffix: '%', label: 'Fait avec soin' },
 ]
@@ -60,26 +60,35 @@ function StatCounter({ value, suffix, label, active }) {
 }
 
 export default function PourquoiChoisir() {
-  const [cardsRef, setCardsRef] = useState(null)
-  const [cardsInView, setCardsInView] = useState(false)
   const localRef = useRef(null)
+  const [visibleCount, setVisibleCount] = useState(0)
+  const [statsVisible, setStatsVisible] = useState(false)
 
   useEffect(() => {
-    setCardsRef(localRef.current)
-  }, [])
-
-  useEffect(() => {
-    const el = cardsRef
+    const el = localRef.current
     if (!el) return
     const obs = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
-        setCardsInView(true)
+        setVisibleCount(1)
         obs.disconnect()
       }
     }, { threshold: 0.2 })
     obs.observe(el)
     return () => obs.disconnect()
-  }, [cardsRef])
+  }, [])
+
+  useEffect(() => {
+    if (visibleCount <= 0 || visibleCount >= engagements.length) return
+    const t = setTimeout(() => setVisibleCount((c) => c + 1), 320)
+    return () => clearTimeout(t)
+  }, [visibleCount])
+
+  useEffect(() => {
+    if (visibleCount >= engagements.length) {
+      const t = setTimeout(() => setStatsVisible(true), 280)
+      return () => clearTimeout(t)
+    }
+  }, [visibleCount])
 
   return (
     <section className="bg-[#233329] transition-colors duration-300 dark:bg-[#111A15]">
@@ -97,14 +106,14 @@ export default function PourquoiChoisir() {
             const Icon = item.icon
             const tilts = ['md:-rotate-2', 'md:rotate-2', 'md:-rotate-2']
             const tilt = tilts[i] || ''
+            const shown = visibleCount > i
             return (
               <div
                 key={item.titre}
-                className={`transition-all duration-700 ease-out ${cardsInView ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'}`}
-                style={{ transitionDelay: cardsInView ? `${i * 150}ms` : '0ms' }}
+                className={`transition-all duration-700 ease-out ${shown ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'}`}
               >
                 <div
-                  className={`flex h-full flex-col items-center rounded-2xl border border-[#C59B27]/20 bg-[#FAF8F5] px-7 py-9 text-center shadow-lg transition-all duration-500 ease-out dark:border-[#C59B27]/20 dark:bg-[#18241D] ${tilt} ${cardsInView ? '' : 'md:rotate-0'} hover:-translate-y-1.5 hover:rotate-0 hover:shadow-xl`}
+                  className={`flex h-full flex-col items-center rounded-2xl border border-[#C59B27]/20 bg-[#FAF8F5] px-7 py-9 text-center shadow-lg transition-all duration-500 ease-out dark:border-[#C59B27]/20 dark:bg-[#18241D] ${tilt} ${shown ? '' : 'md:rotate-0'} hover:-translate-y-1.5 hover:rotate-0 hover:shadow-xl`}
                 >
                   <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[#C59B27]/45 bg-white/70 dark:bg-[#233329]/60">
                     <Icon className="h-5 w-5 text-[#C59B27]" strokeWidth={1.4} aria-hidden="true" />
@@ -121,10 +130,10 @@ export default function PourquoiChoisir() {
           })}
         </div>
 
-        <div className="mt-14 rounded-2xl border border-[#C59B27]/20 bg-[#1A2621]/70 backdrop-blur-sm dark:bg-[#1E2E25]">
+        <div className={`mt-14 rounded-2xl border border-[#C59B27]/20 bg-[#1A2621]/70 backdrop-blur-sm transition-all duration-700 dark:bg-[#1E2E25] ${statsVisible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'}`}>
           <div className="grid grid-cols-1 divide-y divide-[#C59B27]/15 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
             {stats.map((s) => (
-              <StatCounter key={s.label} value={s.value} suffix={s.suffix} label={s.label} active={cardsInView} />
+              <StatCounter key={s.label} value={s.value} suffix={s.suffix} label={s.label} active={statsVisible} />
             ))}
           </div>
         </div>

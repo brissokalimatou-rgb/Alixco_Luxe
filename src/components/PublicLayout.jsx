@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
 import Header from './Header'
 import Footer from './Footer'
 import WhatsAppFloat from './WhatsAppFloat'
@@ -17,6 +17,7 @@ function lireThemeInitial() {
 }
 
 export default function PublicLayout() {
+  const { pathname } = useLocation()
   const [isDarkMode, setIsDarkMode] = useState(() => {
     const dark = lireThemeInitial()
     document.documentElement.classList.toggle('dark', dark)
@@ -31,6 +32,7 @@ export default function PublicLayout() {
   }, [isDarkMode])
 
   const toggleDarkMode = () => setIsDarkMode((prev) => !prev)
+  const commandeEnCours = pathname === '/personnaliser' || pathname.startsWith('/personnaliser/')
 
   return (
     <div className="min-h-screen bg-beige-sable text-vert-profond transition-colors duration-300 dark:bg-[#111A15] dark:text-[#F4F1EA]">
@@ -51,10 +53,10 @@ export default function PublicLayout() {
           </div>
         </div>
       </div>
-      <main className="min-h-screen overflow-x-hidden bg-beige-sable transition-colors duration-300 dark:bg-[#111A15]">
+      <main className="min-h-screen overflow-x-clip bg-beige-sable transition-colors duration-300 dark:bg-[#111A15]">
         <Outlet />
       </main>
-      <WhatsAppFloat />
+      <WhatsAppFloat className={commandeEnCours ? 'hidden sm:flex' : ''} />
       <Footer />
     </div>
   )

@@ -42,10 +42,15 @@ export default function Connexion() {
       enregistrerSession(session)
       navigate(destinationAutorisee(recherche), { replace: true })
     } catch (erreurConnexion) {
-      setErreur(
-        erreurConnexion.message ||
-          "Identifiants invalides. Vérifiez votre nom d'utilisateur et votre mot de passe.",
-      )
+      if (erreurConnexion?.status === 401) {
+        setErreur("Identifiants invalides. Vérifiez votre nom d'utilisateur et votre mot de passe.")
+      } else if (erreurConnexion?.code === 'API_UNREACHABLE') {
+        setErreur("Serveur injoignable. Vérifiez que le backend est démarré et accessible.")
+      } else if (erreurConnexion?.code === 'API_UNAVAILABLE') {
+        setErreur("API de connexion indisponible ou absente sur ce déploiement. Vérifiez l'URL VITE_API_URL et le déploiement du backend.")
+      } else {
+        setErreur(erreurConnexion?.message || "La connexion a échoué. Réessayez dans un instant.")
+      }
     } finally {
       setChargement(false)
     }

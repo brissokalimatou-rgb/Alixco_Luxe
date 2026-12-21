@@ -29,23 +29,8 @@ export default function CtaPersonnaliser() {
           </h2>
           <div className="mt-5 h-px w-14 bg-[#C59B27]/70" aria-hidden="true" />
           <p className="mt-6 font-body text-[15px] leading-8 text-[#2D3B32]/90 dark:text-[#D7DCD7] sm:text-base">
-            Remplissez votre fiche de personnalisation en quelques étapes :
-            <strong className="font-semibold text-[#233329] dark:text-[#F4F1EA]"> choix de l&apos;article</strong>,
-            <strong className="font-semibold text-[#233329] dark:text-[#F4F1EA]"> emplacement de la gravure</strong>,
-            <strong className="font-semibold text-[#233329] dark:text-[#F4F1EA]"> texte</strong>,
-            <strong className="font-semibold text-[#233329] dark:text-[#F4F1EA]"> police</strong>,
-            <strong className="font-semibold text-[#233329] dark:text-[#F4F1EA]"> couleur</strong> et
-            <strong className="font-semibold text-[#233329] dark:text-[#F4F1EA]"> consignes particulières</strong>.
-            Votre demande est transmise à notre atelier pour une réalisation soignée.
+            Alixco Luxe est spécialisée dans la <strong className="font-semibold text-[#233329] dark:text-[#F4F1EA]">personnalisation</strong>, la <strong className="font-semibold text-[#233329] dark:text-[#F4F1EA]">gravure</strong> et la <strong className="font-semibold text-[#233329] dark:text-[#F4F1EA]">découpe au laser</strong> sur bois, verre, métal et cuir. De l'objet d'art sur mesure au cadeau d'entreprise, en passant par les objets décoratifs et accessoires de mode, chaque création est réalisée avec soin pour marquer vos moments précieux.
           </p>
-
-          <div className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-2 font-body text-[11px] font-semibold uppercase tracking-[0.16em] text-[#233329]/70 dark:text-[#D7DCD7]/80">
-            <span className="inline-flex items-center gap-2"><span className="text-[#C59B27]">01</span> Article</span>
-            <span className="h-px w-4 bg-[#C59B27]/45" aria-hidden="true" />
-            <span className="inline-flex items-center gap-2"><span className="text-[#C59B27]">02</span> Gravure</span>
-            <span className="h-px w-4 bg-[#C59B27]/45" aria-hidden="true" />
-            <span className="inline-flex items-center gap-2"><span className="text-[#C59B27]">03</span> Aperçu</span>
-          </div>
 
           <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
             <Link

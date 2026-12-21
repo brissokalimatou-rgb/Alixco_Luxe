@@ -86,8 +86,6 @@ const EMPLACEMENTS_PAR_CATEGORIE = {
   portefeuilles: ['Face avant — centré', 'Intérieur — centré', 'Face arrière — centré'],
 }
 
-const VISUEL_PAR_DEFAUT = '/images/vierges/gourdes/gourde-vierge-blanche-paille.jpg'
-
 const INTERVALLE_RAFRAICHISSEMENT = 15_000
 
 const normaliser = (valeur) =>
@@ -804,7 +802,7 @@ function GestionCatalogue({ categories, onAjouter }) {
     nom: '',
     categorieId: 'gourdes',
     prix: '',
-    image: VISUEL_PAR_DEFAUT,
+    image: '',
     materiau: '',
     description: '',
   })
@@ -821,8 +819,6 @@ function GestionCatalogue({ categories, onAjouter }) {
       categorieNom: categorie.nom,
     })),
   )
-  const emplacementsDisponibles = EMPLACEMENTS_PAR_CATEGORIE[form.categorieId] || []
-
   const changerCategorie = (categorieId) => {
     setForm((precedent) => ({ ...precedent, categorieId }))
     setEmplacements(EMPLACEMENTS_PAR_CATEGORIE[categorieId] || [])
@@ -875,7 +871,7 @@ function GestionCatalogue({ categories, onAjouter }) {
   }
 
   const retirerImageImportee = () => {
-    setForm((precedent) => ({ ...precedent, image: VISUEL_PAR_DEFAUT }))
+    setForm((precedent) => ({ ...precedent, image: '' }))
     setNomFichier('')
   }
 
@@ -900,7 +896,7 @@ function GestionCatalogue({ categories, onAjouter }) {
         nom: form.nom.trim(),
         categorieId: form.categorieId,
         prix,
-        image: form.image.trim() || VISUEL_PAR_DEFAUT,
+        image: form.image.trim(),
         materiau: form.materiau.trim(),
         description: form.description.trim(),
         emplacements,
@@ -909,7 +905,7 @@ function GestionCatalogue({ categories, onAjouter }) {
         nom: '',
         categorieId: 'gourdes',
         prix: '',
-        image: VISUEL_PAR_DEFAUT,
+        image: '',
         materiau: '',
         description: '',
       })
@@ -994,15 +990,6 @@ function GestionCatalogue({ categories, onAjouter }) {
           </div>
 
           <div className="md:col-span-2">
-            <label htmlFor="produit-image" className="mb-1 block font-body text-xs font-semibold text-forest/70 dark:text-[#B4BEB7]">Image du produit (URL ou fichier)</label>
-            <input
-              id="produit-image"
-              value={form.image.startsWith('data:') ? '' : form.image}
-              onChange={(event) => { setForm((precedent) => ({ ...precedent, image: event.target.value })); setNomFichier(''); }}
-              placeholder="/images/produits/mon-article.jpg"
-              className="w-full rounded-lg border border-forest/15 bg-white px-3 py-2 font-body text-sm text-forest outline-none focus:border-gold focus:ring-2 focus:ring-gold/20 dark:border-gold/20 dark:bg-[#1E2E25] dark:text-[#F4F1EA]"
-            />
-
             <div
               onDragEnter={gererSurvolDepot}
               onDragOver={gererSurvolDepot}
@@ -1042,7 +1029,7 @@ function GestionCatalogue({ categories, onAjouter }) {
                       Parcourir une image
                       <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={gererVisuel} className="hidden" />
                     </label>
-                    {form.image && form.image !== VISUEL_PAR_DEFAUT && (
+                    {form.image && (
                       <button
                         type="button"
                         onClick={retirerImageImportee}
@@ -1070,35 +1057,6 @@ function GestionCatalogue({ categories, onAjouter }) {
             />
           </div>
 
-          <div className="md:col-span-2">
-            <p className="mb-2 font-body text-xs font-semibold text-forest/70">Emplacements de gravure proposés</p>
-            <div className="flex flex-wrap gap-2">
-              {emplacementsDisponibles.map((emplacement) => {
-                const actif = emplacements.includes(emplacement)
-                return (
-                  <button
-                    key={emplacement}
-                    type="button"
-                    onClick={() => setEmplacements((precedents) =>
-                      actif
-                        ? precedents.filter((element) => element !== emplacement)
-                        : [...precedents, emplacement],
-                    )}
-                    className={`rounded-full border px-3 py-1.5 font-body text-xs font-semibold transition ${
-                      actif
-                        ? 'border-forest bg-forest text-cream'
-                        : 'border-forest/15 bg-white text-forest/60 hover:border-gold'
-                    }`}
-                  >
-                    {emplacement}
-                  </button>
-                )
-              })}
-              {emplacementsDisponibles.length === 0 && (
-                <span className="font-body text-xs text-forest/40">Aucun emplacement prédéfini.</span>
-              )}
-            </div>
-          </div>
         </div>
 
         {erreur && <p role="alert" className="mt-4 font-body text-sm text-red-600">{erreur}</p>}
