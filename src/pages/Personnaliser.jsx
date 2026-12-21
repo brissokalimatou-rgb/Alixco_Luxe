@@ -311,7 +311,7 @@ export default function Personnaliser() {
     <div className="relative min-h-screen overflow-x-clip bg-[#FAF8F5] transition-colors duration-300 dark:bg-[#111A15]">
       <BoutonFermer label="Fermer et revenir au catalogue" onFermer={() => navigate('/articles')} className="absolute right-4 top-4 z-10" />
 
-      <div className="mx-auto max-w-6xl px-4 py-6 pt-16 sm:px-6 lg:px-10 lg:py-10 lg:pt-10">
+      <div className="mx-auto max-w-6xl px-4 pt-16 pb-24 sm:px-6 sm:pb-28 lg:px-10 lg:pt-10 lg:pb-28">
         <div className="mb-6">
           <p className="font-body text-xs font-semibold uppercase tracking-[0.2em] text-[#C59B27]">Personnalisation sur mesure</p>
           <h1 className="mt-2 font-title text-2xl font-bold text-[#233329] dark:text-[#F4F1EA] md:text-3xl">Créez votre pièce unique</h1>
@@ -373,7 +373,7 @@ export default function Personnaliser() {
             <div className="mx-auto w-full max-w-[440px] overflow-hidden rounded-2xl border border-[#233329]/10 bg-white shadow-sm dark:border-[#C59B27]/20 dark:bg-[#18241D]">
               <img src={article.image} alt={article.nom} className="aspect-[4/3] max-h-[380px] w-full rounded-2xl object-cover" />
             </div>
-            <p className="mt-3 text-center font-body text-xs text-[#233329]/45 dark:text-[#B4BEB7]">Aperçu du produit - la gravure est réalisée selon vos indications.</p>
+            <p className="mt-3 text-center font-body text-xs text-[#233329]/65 dark:text-[#CFD8D1]">Aperçu du produit - la gravure est réalisée selon vos indications.</p>
           </div>
 
           <div key={step} className={`step-transition flex min-w-0 flex-col justify-start ${
