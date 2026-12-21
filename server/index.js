@@ -11,6 +11,13 @@ import {
   validerMotDePasseFort,
   verifierMotDePasse,
 } from './db.js'
+import {
+  categorieCatalogueProduit,
+  dedupliquerProduits,
+  normaliserPrixCatalogue,
+  prixCatalogueProduit,
+} from '../shared/catalogue.js'
+import { categories as categoriesStatiques } from '../src/data/products.js'
 
 try {
   process.loadEnvFile()
@@ -48,6 +55,12 @@ const CATEGORIES_PRODUITS = new Map([
   ['bic', 'Bic'],
   ['portefeuilles', 'Portefeuilles'],
 ])
+const ARTICLES_STATIQUES = categoriesStatiques.flatMap((categorie) =>
+  categorie.articles.map((article) => ({
+    ...article,
+    categorieId: categorie.id,
+  })),
+)
 
 const EMPLACEMENTS_PAR_CATEGORIE = {
   gourdes: ['Centré horizontal (face avant)', 'Vertical (le long du corps)', 'Sur le bouchon / couvercle', 'Face arrière — centré'],
@@ -734,7 +747,7 @@ app.get('/api/stats', requireAdmin, (_req, res) => {
   })
 })
 
-const produitPublic = (ligne) => ({
+const produitPublic = (ligne) => normaliserPrixCatalogue({
   id: ligne.id,
   nom: ligne.nom,
   categorieId: ligne.categorie_id,
@@ -758,7 +771,7 @@ app.get('/api/produits', (_req, res) => {
   const lignes = db
     .prepare('SELECT * FROM produits ORDER BY date_creation DESC, rowid DESC')
     .all()
-  return res.json(lignes.map(produitPublic))
+  return res.json(dedupliquerProduits(lignes.map(produitPublic), ARTICLES_STATIQUES))
 })
 
 app.post(
@@ -769,16 +782,28 @@ app.post(
     const corps = req.body ?? {}
 
     const nom = validerTexte(corps.nom, 'nom du produit', 120, true)
-    const categorieId = validerTexte(corps.categorieId, 'catégorie', 60, true)
-    if (!CATEGORIES_PRODUITS.has(categorieId)) {
+    const categorieSaisie = validerTexte(corps.categorieId, 'catégorie', 60, true)
+    if (!CATEGORIES_PRODUITS.has(categorieSaisie)) {
       throw new ErreurValidation('Cette catégorie de produit est inconnue.')
     }
+    const categorieId = categorieCatalogueProduit({
+      id: slugifier(nom),
+      nom,
+      categorieId: categorieSaisie,
+    })
 
     if (typeof corps.prix !== 'number' || !Number.isFinite(corps.prix)) {
       throw new ErreurValidation('Le prix du produit est obligatoire.')
     }
-    const prix = validerPrix(corps.prix)
+    const prixSaisi = validerPrix(corps.prix)
+    const prix = prixCatalogueProduit({ categorieId, nom }) ?? prixSaisi
     const image = validerImage(corps.image)
+    const produitsExistants = db
+      .prepare('SELECT id, nom, image FROM produits')
+      .all()
+    if (dedupliquerProduits([{ nom, image }], [...ARTICLES_STATIQUES, ...produitsExistants]).length === 0) {
+      throw new ErreurValidation('Cet article ou cette image existe déjà dans le catalogue.')
+    }
     const materiau = validerTexte(corps.materiau, 'matériau', 80)
     const description = validerTexte(corps.description, 'description', 400)
     const emplacements = validerEmplacements(corps.emplacements, categorieId)

@@ -171,7 +171,7 @@ export default function Personnaliser() {
   }
 
   const { article, category } = result
-  const prix = article.prix ?? article.prixBase ?? 5000
+  const prix = article.prixBase ?? article.prix ?? 5000
   const categoryNom = category.nom
   const apercuUrl = (() => { try { return new URL(article.image, window.location.origin).href } catch { return article.image } })()
   const emplacementFinal = emplacementDetail.trim() ? `${emplacement} (${emplacementDetail.trim()})` : emplacement

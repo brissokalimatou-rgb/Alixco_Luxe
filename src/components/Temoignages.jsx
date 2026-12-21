@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Quote, Star } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ChevronLeft, ChevronRight, Pause, Play, Quote, Star } from 'lucide-react'
 
 const AVIS = [
   { nom: 'Aïcha M.', article: 'Montre personnalisée', note: 5, message: "Montre gravée magnifique, finition propre et livraison rapide. Le cadeau a fait son effet.", date: '12 octobre 2026' },
@@ -12,17 +12,6 @@ const AVIS = [
   { nom: 'Rodrigue S.', article: 'Portefeuille cuir gravé', note: 5, message: "Portefeuille de belle qualité, gravure discrète et élégante. Service sérieux du début à la fin.", date: '9 mai 2026' },
   { nom: 'Félicia D.', article: 'Bracelet personnalisé', note: 5, message: "Très satisfaite de mon bracelet. La personnalisation est fidèle et la livraison a été rapide.", date: '30 mars 2026' },
 ]
-
-function pickPair(excludeIds) {
-  const indices = AVIS.map((_, i) => i)
-  const pool = indices.filter((i) => !excludeIds.includes(i))
-  const source = pool.length >= 2 ? pool : indices
-  const first = source[Math.floor(Math.random() * source.length)]
-  const rest = source.filter((i) => i !== first)
-  const fallback = indices.filter((i) => i !== first)
-  const second = (rest.length ? rest : fallback)[Math.floor(Math.random() * (rest.length ? rest.length : fallback.length))]
-  return [first, second]
-}
 
 function Etoiles({ note }) {
   return (
@@ -69,25 +58,88 @@ function CarteAvis({ a }) {
 }
 
 export default function Temoignages() {
-  const [pair, setPair] = useState(() => pickPair([]))
-  const [phase, setPhase] = useState('enter')
-  const [paused, setPaused] = useState(false)
+  const [avisParPage, setAvisParPage] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches ? 3 : 1,
+  )
+  const [pageActive, setPageActive] = useState(0)
+  const [pauseManuelle, setPauseManuelle] = useState(false)
+  const [interactions, setInteractions] = useState({
+    hover: false,
+    focus: false,
+    touch: false,
+  })
+  const [reducedMotion, setReducedMotion] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
+  const timerTouch = useRef(null)
+  const nombrePages = Math.ceil(AVIS.length / avisParPage)
+  const enPause = pauseManuelle || reducedMotion || Object.values(interactions).some(Boolean)
 
   useEffect(() => {
-    if (paused) return
-    const t = setInterval(() => {
-      setPhase('exit')
-      setTimeout(() => {
-        setPair((prev) => pickPair(prev))
-        setPhase('enter')
-      }, 450)
-    }, 3000)
-    return () => clearInterval(t)
-  }, [paused, pair])
+    const breakpoint = window.matchMedia('(min-width: 1024px)')
+    const synchroniserAffichage = () => {
+      setAvisParPage(breakpoint.matches ? 3 : 1)
+      setPageActive(0)
+    }
+    breakpoint.addEventListener('change', synchroniserAffichage)
+    return () => breakpoint.removeEventListener('change', synchroniserAffichage)
+  }, [])
 
-  const enter = phase === 'enter'
-  const avisA = AVIS[pair[0]]
-  const avisB = AVIS[pair[1]]
+  useEffect(() => {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const synchroniserPreference = () => setReducedMotion(preference.matches)
+    preference.addEventListener('change', synchroniserPreference)
+    return () => preference.removeEventListener('change', synchroniserPreference)
+  }, [])
+
+  useEffect(() => {
+    if (enPause || nombrePages < 2) return undefined
+    const timer = window.setInterval(() => {
+      setPageActive((page) => (page + 1) % nombrePages)
+    }, 2800)
+    return () => window.clearInterval(timer)
+  }, [enPause, nombrePages, pageActive])
+
+  useEffect(() => () => {
+    if (timerTouch.current) window.clearTimeout(timerTouch.current)
+  }, [])
+
+  const afficherPage = (index) => {
+    setPageActive((index + nombrePages) % nombrePages)
+  }
+
+  const changerPauseInteraction = (raison, active) => {
+    setInteractions((precedentes) => ({ ...precedentes, [raison]: active }))
+  }
+
+  const commencerTouch = () => {
+    if (timerTouch.current) window.clearTimeout(timerTouch.current)
+    changerPauseInteraction('touch', true)
+  }
+
+  const terminerTouch = () => {
+    if (timerTouch.current) window.clearTimeout(timerTouch.current)
+    timerTouch.current = window.setTimeout(
+      () => changerPauseInteraction('touch', false),
+      900,
+    )
+  }
+
+  const gererToucheClavier = (event) => {
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault()
+      afficherPage(pageActive - 1)
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault()
+      afficherPage(pageActive + 1)
+    } else if (event.key === 'Home') {
+      event.preventDefault()
+      afficherPage(0)
+    } else if (event.key === 'End') {
+      event.preventDefault()
+      afficherPage(nombrePages - 1)
+    }
+  }
 
   return (
     <section id="temoignages" className="overflow-hidden bg-[#FAF8F5] px-4 py-16 transition-colors duration-300 dark:bg-[#111A15] sm:px-6 sm:py-20">
@@ -100,26 +152,111 @@ export default function Temoignages() {
         </p>
 
         <div
-          className="relative overflow-hidden"
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-          onTouchStart={() => setPaused(true)}
-          onTouchEnd={() => setPaused(false)}
+          className="mx-auto"
+          role="region"
+          aria-roledescription="carrousel"
+          aria-label="Avis clients"
+          tabIndex={0}
+          onMouseEnter={() => changerPauseInteraction('hover', true)}
+          onMouseLeave={() => changerPauseInteraction('hover', false)}
+          onFocusCapture={() => changerPauseInteraction('focus', true)}
+          onBlurCapture={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) {
+              changerPauseInteraction('focus', false)
+            }
+          }}
+          onTouchStart={commencerTouch}
+          onTouchEnd={terminerTouch}
+          onTouchCancel={terminerTouch}
+          onKeyDown={gererToucheClavier}
         >
-          <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2">
-            <div className={`transform transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${enter ? 'translate-x-0 opacity-100' : '-translate-x-8 opacity-0'}`}>
-              {avisA && <CarteAvis a={avisA} />}
-            </div>
-            <div className={`transform transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] delay-100 ${enter ? 'translate-x-0 opacity-100' : 'translate-x-8 opacity-0'}`}>
-              {avisB && <CarteAvis a={avisB} />}
+          <div className="overflow-hidden rounded-2xl" aria-live={enPause ? 'polite' : 'off'}>
+            <div
+              className="flex items-stretch transition-transform duration-500 ease-in-out motion-reduce:transition-none"
+              style={{
+                width: `${nombrePages * 100}%`,
+                transform: `translateX(-${(pageActive * 100) / nombrePages}%)`,
+              }}
+            >
+              {Array.from({ length: nombrePages }, (_, pageIndex) => {
+                const debut = pageIndex * avisParPage
+                const fin = Math.min(debut + avisParPage, AVIS.length)
+                return (
+                  <div
+                    key={pageIndex}
+                    className="grid shrink-0 grid-cols-1 gap-4 px-1 py-1 lg:grid-cols-3"
+                    style={{ width: `${100 / nombrePages}%` }}
+                    aria-hidden={pageIndex !== pageActive}
+                    role="group"
+                    aria-roledescription="diapositive"
+                    aria-label={`Avis ${debut + 1} à ${fin} sur ${AVIS.length}`}
+                  >
+                    {AVIS.slice(debut, fin).map((avis) => (
+                      <CarteAvis key={avis.nom} a={avis} />
+                    ))}
+                  </div>
+                )
+              })}
             </div>
           </div>
-        </div>
 
-        <div className="mt-8 flex items-center justify-center gap-2" aria-hidden="true">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#C59B27]" />
-          <span className="h-px w-10 bg-[#C59B27]/40" />
-          <span className="h-1.5 w-1.5 rounded-full bg-[#C59B27]/40" />
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => afficherPage(pageActive - 1)}
+              aria-label="Avis précédent"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#C59B27]/35 text-[#233329] transition-colors hover:bg-[#233329] hover:text-[#FAF8F5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C59B27] dark:text-[#F4F1EA] dark:hover:bg-[#C59B27] dark:hover:text-[#1A1F1C]"
+            >
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            <div className="flex items-center gap-2" role="group" aria-label="Choisir une page d'avis">
+              {Array.from({ length: nombrePages }, (_, index) => {
+                const debut = index * avisParPage + 1
+                const fin = Math.min(debut + avisParPage - 1, AVIS.length)
+                return (
+                  <button
+                    key={index}
+                    type="button"
+                    onClick={() => afficherPage(index)}
+                    aria-label={`Afficher les avis ${debut} à ${fin}`}
+                    aria-current={index === pageActive ? 'true' : undefined}
+                    className={`h-2.5 rounded-full transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C59B27] ${
+                      index === pageActive
+                        ? 'w-6 bg-[#C59B27]'
+                        : 'w-2.5 bg-[#C59B27]/35 hover:bg-[#C59B27]/70'
+                    }`}
+                  />
+                )
+              })}
+            </div>
+
+            {!reducedMotion && (
+              <button
+                type="button"
+                onClick={() => setPauseManuelle((pause) => !pause)}
+                aria-label={pauseManuelle ? 'Reprendre le défilement automatique' : 'Mettre en pause le défilement automatique'}
+                aria-pressed={pauseManuelle}
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#C59B27]/35 text-[#233329] transition-colors hover:bg-[#233329] hover:text-[#FAF8F5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C59B27] dark:text-[#F4F1EA] dark:hover:bg-[#C59B27] dark:hover:text-[#1A1F1C]"
+              >
+                {pauseManuelle
+                  ? <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                  : <Pause className="h-3.5 w-3.5" aria-hidden="true" />}
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => afficherPage(pageActive + 1)}
+              aria-label="Avis suivant"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#C59B27]/35 text-[#233329] transition-colors hover:bg-[#233329] hover:text-[#FAF8F5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C59B27] dark:text-[#F4F1EA] dark:hover:bg-[#C59B27] dark:hover:text-[#1A1F1C]"
+            >
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+          <p className="sr-only" aria-live={enPause ? 'polite' : 'off'}>
+            Avis {pageActive * avisParPage + 1} à {Math.min((pageActive + 1) * avisParPage, AVIS.length)} sur {AVIS.length}
+          </p>
         </div>
       </div>
     </section>

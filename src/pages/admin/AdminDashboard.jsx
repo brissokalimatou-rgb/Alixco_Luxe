@@ -660,77 +660,154 @@ function GestionCommandes({
   )
 }
 
-async function genererPDFRecu(commande) {
-  const { jsPDF } = await import('jspdf')
-  const doc = new jsPDF({ unit: 'mm', format: 'a4' })
-  const w = doc.internal.pageSize.getWidth()
+const normaliserEspacesPDF = (valeur) =>
+  String(valeur ?? '').replace(/[\u00a0\u202f\u2009]/g, ' ')
+
+const formatPrixPDF = (prix) => normaliserEspacesPDF(formatPrice(prix))
+
+function dessinerEntetePDF(doc, commande, titre) {
+  const largeur = doc.internal.pageSize.getWidth()
 
   doc.setFillColor(35, 51, 41)
-  doc.rect(0, 0, w, 46, 'F')
+  doc.rect(0, 0, largeur, 45, 'F')
   doc.setFillColor(250, 248, 245)
   doc.setDrawColor(197, 155, 39)
-  doc.setLineWidth(0.8)
-  doc.circle(22, 19.5, 9, 'FD')
+  doc.setLineWidth(0.7)
+  doc.circle(22, 19, 8.5, 'FD')
   doc.setTextColor(35, 51, 41)
   doc.setFont('times', 'bold')
   doc.setFontSize(9)
-  doc.text('AL', 19.4, 21.3)
-  doc.setTextColor(245, 241, 232)
-  doc.setFontSize(24)
+  doc.text('AL', 19.5, 21)
+  doc.setTextColor(250, 248, 245)
+  doc.setFontSize(23)
   doc.text('Alixco Luxe', 35, 20)
   doc.setFont('helvetica', 'bold')
-  doc.setFontSize(10)
+  doc.setFontSize(9)
   doc.setTextColor(197, 155, 39)
-  doc.text('ART & PERSONNALISATION', 35, 27)
+  doc.text(titre.toUpperCase(), 35, 28)
 
   doc.setFillColor(197, 155, 39)
-  doc.roundedRect(w - 72, 12, 58, 10, 2, 2, 'F')
+  doc.roundedRect(124, 9, 72, 12, 2, 2, 'F')
   doc.setTextColor(35, 51, 41)
+  doc.setFontSize(8)
+  doc.text(`RÉF. ${commande.reference || 'ALX-XXX'}`, 160, 16.5, { align: 'center', maxWidth: 68 })
+  doc.setFillColor(250, 248, 245)
+  doc.roundedRect(124, 24, 72, 11, 2, 2, 'F')
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(8)
+  doc.text(normaliserEspacesPDF(formatDateHeure(commande.date_creation)), 160, 31, { align: 'center', maxWidth: 68 })
+}
+
+function dessinerCartePDF(doc, { x, y, largeur, hauteur, titre, lignes }) {
+  doc.setFillColor(250, 248, 245)
+  doc.setDrawColor(197, 155, 39)
+  doc.setLineWidth(0.25)
+  doc.roundedRect(x, y, largeur, hauteur, 2.5, 2.5, 'FD')
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(8)
+  doc.setTextColor(197, 155, 39)
+  doc.text(titre.toUpperCase(), x + 6, y + 8)
+
+  let positionY = y + 15
+  for (const ligne of lignes) {
+    doc.setFont('helvetica', 'normal')
+    doc.setFontSize(9)
+    doc.setTextColor(35, 51, 41)
+    const lignesTexte = doc.splitTextToSize(normaliserEspacesPDF(ligne), largeur - 12)
+    doc.text(lignesTexte, x + 6, positionY)
+    positionY += Math.max(4.5, lignesTexte.length * 4.5) + 1
+  }
+}
+
+function dessinerChampPDF(doc, label, valeur, x, y, largeur, largeurLabel = 40) {
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(8)
+  doc.setTextColor(197, 155, 39)
+  doc.text(label, x, y)
+
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(9)
+  doc.setTextColor(35, 51, 41)
+  const lignesTexte = doc.splitTextToSize(
+    normaliserEspacesPDF(valeur || '—'),
+    largeur - largeurLabel,
+  )
+  doc.text(lignesTexte, x + largeurLabel, y)
+
+  return y + Math.max(5, lignesTexte.length * 4.5) + 2.5
+}
+
+function dessinerBandeauContactPDF(doc, y) {
+  const largeur = doc.internal.pageSize.getWidth()
+  doc.setFillColor(197, 155, 39)
+  doc.roundedRect(14, y, largeur - 28, 12, 2, 2, 'F')
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(8)
+  doc.setTextColor(35, 51, 41)
+  doc.text(
+    `Cotonou, Akpakpa, Bénin - ${TELEPHONE_CONTACT} - alixcoluxe@gmail.com`,
+    largeur / 2,
+    y + 7.5,
+    { align: 'center', maxWidth: largeur - 34 },
+  )
+}
+
+async function genererPDFRecu(commande) {
+  const { jsPDF } = await import('jspdf')
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' })
+  const largeur = doc.internal.pageSize.getWidth()
+
+  dessinerEntetePDF(doc, commande, 'Reçu client')
+  dessinerCartePDF(doc, {
+    x: 14, y: 54, largeur: largeur - 28, hauteur: 43, titre: 'Coordonnées client',
+    lignes: [
+      commande.client_nom || 'Client',
+      `Téléphone : ${commande.client_telephone || '—'}`,
+      `Ville : ${commande.client_ville || 'Non renseignée'}`,
+    ],
+  })
+
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(9)
-  doc.text('REÇU CLIENT', w - 69, 19)
-
-  doc.setTextColor(245, 241, 232)
-  doc.setFont('helvetica', 'normal')
-  doc.setFontSize(10)
-  doc.text(`Référence : ${commande.reference}`, w - 72, 30)
-  doc.text(`Date: ${formatDateHeure(commande.date_creation)}`, w - 72, 36)
-
   doc.setTextColor(35, 51, 41)
-  doc.setFont('helvetica', 'bold')
-  doc.setFontSize(11)
-  doc.text('Coordonnées client', 14, 60)
-  doc.setFont('helvetica', 'normal')
-  doc.setFontSize(10)
-  doc.text(`Nom : ${commande.client_nom}`, 14, 68)
-  doc.text(`Téléphone : ${commande.client_telephone}`, 14, 75)
-  doc.text(`Ville : ${commande.client_ville || 'Non renseignée'}`, 14, 82)
-
-  doc.setFont('helvetica', 'bold')
-  doc.text('Détails de la commande', 14, 96)
-  doc.setFont('helvetica', 'normal')
-  doc.text(`Article : ${commande.article_nom}`, 14, 104)
-  doc.text(`Catégorie / matériau : ${commande.materiau || 'Non précisé'}`, 14, 111)
-  doc.text(`Emplacement / disposition : ${commande.emplacement_gravure || '-'}`, 14, 118)
-  doc.text(`Texte gravé : ${commande.texte_gravure || 'Aucun'}`, 14, 125)
-  doc.text(`Police : ${commande.police || '-'}`, 14, 132)
-  doc.text(`Couleur : ${commande.couleur_gravure || '-'}`, 14, 139)
-  doc.text(`Consignes / remarques : ${commande.remarques_gravure || 'Aucune'}`, 14, 146, { maxWidth: w - 28 })
-
+  doc.text('DÉTAILS DE LA COMMANDE', 14, 108)
+  doc.setFillColor(250, 248, 245)
   doc.setDrawColor(197, 155, 39)
-  doc.setLineWidth(0.6)
-  doc.roundedRect(14, 156, w - 28, 18, 2, 2, 'S')
-  doc.setFont('helvetica', 'bold')
-  doc.setFontSize(12)
-  doc.text(`Montant total : ${formatPrice(commande.prix_total)}`, 18, 167)
+  doc.setLineWidth(0.25)
+  doc.roundedRect(14, 113, largeur - 28, 112, 2.5, 2.5, 'FD')
 
+  let positionY = 123
+  positionY = dessinerChampPDF(doc, 'Article', commande.article_nom, 20, positionY, largeur - 40, 39)
+  positionY = dessinerChampPDF(doc, 'Catégorie / matériau', commande.materiau || 'Non précisé', 20, positionY, largeur - 40, 39)
+  positionY = dessinerChampPDF(doc, 'Emplacement', commande.emplacement_gravure, 20, positionY, largeur - 40, 39)
+  positionY = dessinerChampPDF(doc, 'Texte gravé', commande.texte_gravure || 'Aucun', 20, positionY, largeur - 40, 39)
+  positionY = dessinerChampPDF(doc, 'Police', commande.police, 20, positionY, largeur - 40, 39)
+  positionY = dessinerChampPDF(doc, 'Couleur', commande.couleur_gravure, 20, positionY, largeur - 40, 39)
+  dessinerChampPDF(doc, 'Consignes', commande.remarques_gravure || 'Aucune', 20, positionY, largeur - 40, 39)
+
+  doc.setFillColor(250, 248, 245)
+  doc.setDrawColor(197, 155, 39)
+  doc.roundedRect(14, 231, largeur - 28, 20, 2.5, 2.5, 'FD')
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(9)
   doc.setTextColor(35, 51, 41)
+  doc.text('MONTANT TOTAL', 20, 243)
+  doc.setFontSize(13)
+  doc.text(formatPrixPDF(commande.prix_total), largeur - 20, 243, { align: 'right' })
+
+  doc.setFillColor(35, 51, 41)
+  doc.setDrawColor(197, 155, 39)
+  doc.roundedRect(14, 258, largeur - 28, 20, 2.5, 2.5, 'FD')
   doc.setFont('times', 'italic')
   doc.setFontSize(11)
-  doc.text('Merci pour votre confiance. Alixco Luxe vous accompagne avec soin.', 14, 188)
-  doc.setFont('helvetica', 'normal')
-  doc.setFontSize(9)
-  doc.text(`Cotonou, Akpakpa, Bénin - ${TELEPHONE_CONTACT} - alixcoluxe@gmail.com`, 14, 195)
+  doc.setTextColor(250, 248, 245)
+  doc.text(
+    'Merci pour votre confiance. Alixco Luxe vous accompagne avec soin.',
+    largeur / 2,
+    270,
+    { align: 'center', maxWidth: largeur - 36 },
+  )
+  dessinerBandeauContactPDF(doc, 282)
 
   doc.save(`Recu_Alixco_Luxe_${commande.reference}.pdf`)
 }
@@ -738,61 +815,56 @@ async function genererPDFRecu(commande) {
 async function genererPDFFicheGravure(commande) {
   const { jsPDF } = await import('jspdf')
   const doc = new jsPDF({ unit: 'mm', format: 'a4' })
-  const w = doc.internal.pageSize.getWidth()
+  const largeur = doc.internal.pageSize.getWidth()
 
-  doc.setFillColor(35, 51, 41)
-  doc.rect(0, 0, w, 44, 'F')
-  doc.setFillColor(250, 248, 245)
-  doc.setDrawColor(197, 155, 39)
-  doc.setLineWidth(0.8)
-  doc.circle(22, 18.5, 8.5, 'FD')
-  doc.setTextColor(35, 51, 41)
-  doc.setFont('times', 'bold')
+  dessinerEntetePDF(doc, commande, 'Fiche gravure / atelier')
+  dessinerCartePDF(doc, {
+    x: 14, y: 55, largeur: 88, hauteur: 43, titre: 'Client',
+    lignes: [
+      commande.client_nom || 'Client',
+      commande.client_telephone || '—',
+      commande.client_ville || 'Ville non renseignée',
+    ],
+  })
+  dessinerCartePDF(doc, {
+    x: 108, y: 55, largeur: 88, hauteur: 43, titre: 'Article',
+    lignes: [
+      commande.article_nom || 'Article',
+      `Matériau : ${commande.materiau || '—'}`,
+    ],
+  })
+
+  doc.setFont('helvetica', 'bold')
   doc.setFontSize(9)
-  doc.text('AL', 19.5, 20.2)
-  doc.setTextColor(245, 241, 232)
-  doc.setFontSize(22)
-  doc.text('Alixco Luxe', 34, 19)
-  doc.setFont('helvetica', 'bold')
-  doc.setFontSize(10)
-  doc.setTextColor(197, 155, 39)
-  doc.text('FICHE GRAVURE / ATELIER', 34, 27)
-
-  doc.setFont('helvetica', 'normal')
-  doc.setTextColor(245, 241, 232)
-  doc.setFontSize(10)
-  doc.text(`Référence: ${commande.reference}`, w - 75, 18)
-  doc.text(`Date: ${formatDateHeure(commande.date_creation)}`, w - 75, 24)
-
   doc.setTextColor(35, 51, 41)
-  doc.setFont('helvetica', 'bold')
-  doc.setFontSize(12)
-  doc.text('Article', 14, 58)
-  doc.setFont('helvetica', 'normal')
-  doc.setFontSize(11)
-  doc.text(`${commande.article_nom}`, 14, 66)
-  doc.text(`Matériau: ${commande.materiau || '-'}`, 14, 73)
-
-  doc.setFont('helvetica', 'bold')
-  doc.text('Instructions de gravure', 14, 88)
-  doc.setDrawColor(197, 155, 39)
+  doc.text('INSTRUCTIONS POUR L’ATELIER', 14, 110)
   doc.setFillColor(250, 248, 245)
-  doc.roundedRect(14, 94, w - 28, 78, 2, 2, 'FD')
-  doc.setFont('helvetica', 'normal')
-  doc.setFontSize(11)
-  doc.text(`Emplacement: ${commande.emplacement_gravure || '-'}`, 20, 104)
-  doc.text(`Texte gravé : ${commande.texte_gravure || 'Aucun'}`, 20, 114)
-  doc.text(`Police: ${commande.police || '-'}`, 20, 124)
-  doc.text(`Couleur / Tinte: ${commande.couleur_gravure || '-'}`, 20, 134)
-  doc.text('Remarques client:', 20, 144)
-  doc.text(`${commande.remarques_gravure || '-'}`, 20, 152, { maxWidth: w - 40 })
+  doc.setDrawColor(197, 155, 39)
+  doc.setLineWidth(0.25)
+  doc.roundedRect(14, 115, largeur - 28, 105, 2.5, 2.5, 'FD')
 
-  doc.setTextColor(35, 51, 41)
+  let positionY = 126
+  positionY = dessinerChampPDF(doc, 'Emplacement', commande.emplacement_gravure, 20, positionY, largeur - 40)
+  positionY = dessinerChampPDF(doc, 'Texte gravé', commande.texte_gravure || 'Aucun', 20, positionY, largeur - 40)
+  positionY = dessinerChampPDF(doc, 'Police', commande.police, 20, positionY, largeur - 40)
+  positionY = dessinerChampPDF(doc, 'Couleur / Teinte', commande.couleur_gravure, 20, positionY, largeur - 40)
+  dessinerChampPDF(doc, 'Remarques', commande.remarques_gravure || 'Aucune', 20, positionY, largeur - 40)
+
+  doc.setFillColor(250, 248, 245)
+  doc.setDrawColor(197, 155, 39)
+  doc.roundedRect(14, 228, largeur - 28, 20, 2.5, 2.5, 'FD')
   doc.setFont('helvetica', 'bold')
-  doc.text('Client', 14, 186)
+  doc.setFontSize(9)
+  doc.setTextColor(35, 51, 41)
+  doc.text('MONTANT', 20, 240)
+  doc.setFontSize(12)
+  doc.text(formatPrixPDF(commande.prix_total), largeur - 20, 240, { align: 'right' })
+
   doc.setFont('helvetica', 'normal')
-  doc.text(`${commande.client_nom} - ${commande.client_telephone}`, 14, 194)
-  doc.text(`Ville: ${commande.client_ville || '-'}`, 14, 201)
+  doc.setFontSize(8)
+  doc.setTextColor(35, 51, 41)
+  doc.text('Document atelier — vérifier la gravure avec le client avant production.', largeur / 2, 265, { align: 'center' })
+  dessinerBandeauContactPDF(doc, 278)
 
   doc.save(`Fiche_Gravure_${commande.reference}.pdf`)
 }
@@ -1297,21 +1369,18 @@ function RecuModal({ commande, onFermer }) {
                 </div>
                 <div className="text-right">
                   <span className="inline-block rounded-full bg-gold px-3 py-1 font-body text-[9px] font-extrabold tracking-[0.12em] text-forest uppercase">Reçu client</span>
-                  <p className="mt-2 font-body text-sm font-bold tabular-nums">{commande.reference}</p>
+                  <p className="mt-2 inline-flex rounded-full border border-gold/25 bg-white/10 px-3 py-1 font-body text-xs font-bold tabular-nums">{commande.reference}</p>
+                  <p className="mt-1 inline-flex rounded-full bg-white/10 px-3 py-1 font-body text-[10px] tabular-nums text-cream/70">{formatDateHeure(commande.date_creation)}</p>
                 </div>
               </div>
             </div>
             <div className="px-5 py-6 sm:px-7">
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="grid gap-5">
                 <div>
                   <p className="font-body text-[9px] font-bold tracking-[0.18em] text-gold uppercase">Client</p>
                   <p className="mt-1 font-title text-xl font-bold text-forest">{commande.client_nom}</p>
                   <p className="mt-1.5 flex items-center gap-1.5 font-body text-xs text-forest/55"><Phone className="h-3 w-3 text-gold" />{commande.client_telephone}</p>
                   <p className="mt-1 flex items-center gap-1.5 font-body text-xs text-forest/55"><MapPin className="h-3 w-3 text-gold" />{commande.client_ville || 'Ville non renseignée'}</p>
-                </div>
-                <div className="sm:text-right">
-                  <p className="font-body text-[9px] font-bold tracking-[0.18em] text-gold uppercase">Date de commande</p>
-                  <p className="mt-1 font-body text-sm font-semibold text-forest tabular-nums">{formatDateHeure(commande.date_creation)}</p>
                 </div>
               </div>
               <div className="mt-6 overflow-hidden rounded-xl border border-forest/10">
@@ -1324,7 +1393,10 @@ function RecuModal({ commande, onFermer }) {
                 </table>
               </div>
               <div className="mt-5 flex justify-end"><div className="w-full max-w-xs rounded-xl bg-cream px-5 py-4"><div className="flex items-center justify-between gap-4"><span className="font-body text-xs font-semibold tracking-wide text-forest/55 uppercase">Total</span><span className="font-body text-xl font-extrabold text-forest tabular-nums">{formatPrice(commande.prix_total)}</span></div><p className="mt-1 text-right font-body text-[9px] tracking-wide text-forest/35 uppercase">Montant en FCFA</p></div></div>
-              <div className="mt-7 border-t border-forest/10 pt-4 text-center"><p className="font-title text-sm italic text-forest/60">Merci de votre confiance.</p><p className="mt-1 font-body text-[9px] text-forest/35">Alixco Luxe — Cotonou, Akpakpa, Bénin — {TELEPHONE_CONTACT} — alixcoluxe@gmail.com</p></div>
+              <div className="mt-7 overflow-hidden rounded-xl border border-gold/25">
+                <p className="bg-forest px-4 py-4 text-center font-title text-sm font-semibold italic text-cream">Merci pour votre confiance. Alixco Luxe vous accompagne avec soin.</p>
+                <p className="bg-gold/15 px-3 py-3 text-center font-body text-[9px] font-semibold text-forest">Cotonou, Akpakpa, Bénin - {TELEPHONE_CONTACT} - alixcoluxe@gmail.com</p>
+              </div>
             </div>
           </div>
           <div className="no-print mt-4 flex flex-wrap items-center justify-end gap-3">

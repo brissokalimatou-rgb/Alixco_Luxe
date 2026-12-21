@@ -7,11 +7,46 @@ import {
   useState,
 } from 'react'
 import { api } from '../lib/api'
+import { dedupliquerProduits, normaliserPrixCatalogue } from '../../shared/catalogue'
 import { categories as categoriesBase } from './products'
 
 const CatalogueContext = createContext(null)
 
 const IMAGE_PAR_DEFAUT = '/images/vierges/gourdes/gourde-vierge-blanche-paille.jpg'
+const CACHE_CATALOGUE_KEY = 'alixco_catalogue_cache_v1'
+const ARTICLES_STATIQUES = categoriesBase.flatMap((categorie) =>
+  categorie.articles.map((article) => ({
+    ...article,
+    categorieId: categorie.id,
+  })),
+)
+
+const normaliserProduitsAjoutes = (produits) =>
+  dedupliquerProduits(
+    produits.map((produit) => normaliserPrixCatalogue({
+      ...produit,
+      categorieId: produit.categorieId || produit.categorie_id,
+      prix: produit.prix ?? produit.prixBase,
+    })),
+    ARTICLES_STATIQUES,
+  )
+
+const lireCacheCatalogue = () => {
+  try {
+    const produits = JSON.parse(localStorage.getItem(CACHE_CATALOGUE_KEY) || '[]')
+    return Array.isArray(produits) ? normaliserProduitsAjoutes(produits) : []
+  } catch {
+    return []
+  }
+}
+
+const enregistrerCacheCatalogue = (produits) => {
+  try {
+    localStorage.setItem(CACHE_CATALOGUE_KEY, JSON.stringify(produits))
+  } catch {
+    // Le cache reste facultatif si le stockage local est indisponible.
+  }
+}
 
 const fusionnerCatalogue = (produitsAjoutes) => {
   const categories = categoriesBase.map((categorie) => ({
@@ -49,24 +84,30 @@ const fusionnerCatalogue = (produitsAjoutes) => {
 }
 
 export function CatalogueProvider({ children }) {
-  const [produitsAjoutes, setProduitsAjoutes] = useState([])
+  const [produitsAjoutes, setProduitsAjoutes] = useState(lireCacheCatalogue)
 
   useEffect(() => {
     let actif = true
     api.produits()
       .then((produits) => {
-        if (actif && Array.isArray(produits)) setProduitsAjoutes(produits)
+        if (actif && Array.isArray(produits)) {
+          const produitsNettoyes = normaliserProduitsAjoutes(produits)
+          setProduitsAjoutes(produitsNettoyes)
+          enregistrerCacheCatalogue(produitsNettoyes)
+        }
       })
       .catch(() => {})
     return () => { actif = false }
   }, [])
 
   const ajouterProduit = useCallback((produit) => {
-    setProduitsAjoutes((precedents) => [
+    const produitsNettoyes = normaliserProduitsAjoutes([
       produit,
-      ...precedents.filter((element) => element.id !== produit.id),
+      ...produitsAjoutes,
     ])
-  }, [])
+    setProduitsAjoutes(produitsNettoyes)
+    enregistrerCacheCatalogue(produitsNettoyes)
+  }, [produitsAjoutes])
 
   const categories = useMemo(
     () => fusionnerCatalogue(produitsAjoutes),
