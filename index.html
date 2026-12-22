@@ -12,8 +12,183 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Dancing+Script:wght@400..700&family=Great+Vibes&family=Sacramento&family=Pacifico&family=Caveat&family=Satisfy&family=Allura&family=Parisienne&family=Monsieur+La+Doulaise&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Montserrat:wght@400;600;700&family=Poppins:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <title>Alixco Luxe — Gravure Laser &amp; Cadeaux Personnalisés</title>
+    <style>
+      #app-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        background: #FAF8F5;
+        color: #233329;
+        opacity: 1;
+        transform: scale(1);
+        transition:
+          opacity 500ms cubic-bezier(0.22, 1, 0.36, 1),
+          transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      #app-splash.is-leaving {
+        opacity: 0;
+        transform: scale(1.03);
+        pointer-events: none;
+      }
+
+      .splash-content {
+        display: flex;
+        width: min(100% - 40px, 360px);
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .splash-medallion {
+        position: relative;
+        display: grid;
+        width: 108px;
+        height: 108px;
+        place-items: center;
+        border: 1px solid rgba(197, 155, 39, 0.48);
+        border-radius: 50%;
+        background: radial-gradient(circle, #fff 0%, #FAF8F5 68%);
+        box-shadow: 0 0 0 8px rgba(197, 155, 39, 0.06), 0 8px 28px rgba(35, 51, 41, 0.08);
+        color: #233329;
+        font: 600 42px/1 Georgia, serif;
+        letter-spacing: -0.1em;
+        padding-right: 4px;
+        animation: splash-breathe 3.2s ease-in-out infinite;
+      }
+
+      .splash-medallion::after {
+        position: absolute;
+        width: 45px;
+        height: 1px;
+        transform: rotate(-42deg) translate(2px, -2px);
+        background: #C59B27;
+        content: "";
+      }
+
+      .splash-brand {
+        margin: 0;
+        font: 600 14px/1.2 Georgia, serif;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+      }
+
+      .splash-marquee {
+        position: relative;
+        width: 100vw;
+        height: 18px;
+        overflow: hidden;
+        color: #6d716a;
+        font: 500 10px/1.4 Arial, sans-serif;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+      }
+
+      .splash-message {
+        position: absolute;
+        inset: 0;
+        display: block;
+        width: 100%;
+        text-align: center;
+        opacity: 0;
+        transform: translateY(5px);
+      }
+
+      .splash-message:nth-child(1) {
+        animation: splash-message-one 2.7s ease-in-out infinite;
+      }
+
+      .splash-message:nth-child(2) {
+        animation: splash-message-two 2.7s ease-in-out infinite;
+      }
+
+      .splash-message:nth-child(3) {
+        animation: splash-message-three 2.7s ease-in-out infinite;
+      }
+
+      .splash-message::after {
+        padding-left: 10px;
+        color: #C59B27;
+        content: "✦";
+      }
+
+      @keyframes splash-breathe {
+        0%, 100% {
+          transform: scale(1);
+          box-shadow: 0 0 0 8px rgba(197, 155, 39, 0.06), 0 8px 28px rgba(35, 51, 41, 0.08);
+        }
+        50% {
+          transform: scale(1.025);
+          box-shadow: 0 0 0 10px rgba(197, 155, 39, 0.08), 0 10px 32px rgba(35, 51, 41, 0.1);
+        }
+      }
+
+      @keyframes splash-message-one {
+        0%, 26% { opacity: 1; transform: translateY(0); }
+        34%, 96% { opacity: 0; transform: translateY(-5px); }
+        100% { opacity: 1; transform: translateY(0); }
+      }
+
+      @keyframes splash-message-two {
+        0%, 29% { opacity: 0; transform: translateY(5px); }
+        37%, 60% { opacity: 1; transform: translateY(0); }
+        68%, 100% { opacity: 0; transform: translateY(-5px); }
+      }
+
+      @keyframes splash-message-three {
+        0%, 62% { opacity: 0; transform: translateY(5px); }
+        70%, 92% { opacity: 1; transform: translateY(0); }
+        100% { opacity: 0; transform: translateY(-5px); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #app-splash { transition: none; }
+        .splash-medallion,
+        .splash-message { animation: none; }
+        .splash-message:first-child {
+          opacity: 1;
+          transform: none;
+        }
+      }
+    </style>
+    <script>
+      window.dismissAlixcoSplash = () => {
+        const splash = document.getElementById('app-splash')
+        if (!splash || splash.classList.contains('is-leaving')) return
+
+        splash.classList.add('is-leaving')
+        splash.setAttribute('aria-hidden', 'true')
+
+        const retirerSplash = () => splash.remove()
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          retirerSplash()
+          return
+        }
+
+        splash.addEventListener('transitionend', (event) => {
+          if (event.target === splash && event.propertyName === 'opacity') retirerSplash()
+        }, { once: true })
+        window.setTimeout(retirerSplash, 550)
+      }
+
+      window.setTimeout(window.dismissAlixcoSplash, 1300)
+    </script>
   </head>
   <body>
+    <div id="app-splash" role="status" aria-label="Chargement d’Alixco Luxe">
+      <div class="splash-content">
+        <div class="splash-medallion" aria-hidden="true">AL</div>
+        <p class="splash-brand">Alixco Luxe</p>
+        <div class="splash-marquee" aria-hidden="true">
+          <span class="splash-message">Gravure laser de précision</span>
+          <span class="splash-message">Préparation de votre écrin</span>
+          <span class="splash-message">Atelier Alixco Luxe</span>
+        </div>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
