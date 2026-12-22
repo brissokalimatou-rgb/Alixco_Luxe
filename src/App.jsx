@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import PublicLayout from './components/PublicLayout'
 import ScrollToTop from './components/ScrollToTop'
@@ -38,10 +38,6 @@ function ChargementAdmin() {
 }
 
 function App() {
-  useEffect(() => {
-    window.dismissAlixcoSplash?.()
-  }, [])
-
   return (
     <>
       <ScrollToTop />
